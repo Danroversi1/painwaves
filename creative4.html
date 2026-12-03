@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark only">
+<title>Painwaves — Creative board 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: a studio light-table at night: quiet, exact, every motion owed to a number.
+   IDEA: a mood board that comes alive — pick a reference image and it dissolves into particles that hurt, then heal.
+   PICTURE: the live particle stage, built from the chosen image's own pixels, with a data trace beneath it.
+   COLOUR and TYPE: same night palette as the Science board — #0b0d0b, ink #e9ebe6, sage #b8c7b0, ember #e07a4f. Instrument Serif + DM Sans.
+   LAYOUT: masthead with board switch, stage + controls, phase trace, the board itself as a masonry grid, how-it-maps notes. */
+:root{color-scheme:dark only;--bg:#0b0d0b;--card:#121412;--ink:#e9ebe6;--soft:#b9bcb3;--muted:#979b91;--rule:#2a2e29;--glow:#b8c7b0;--ember:#e07a4f;
+ --c0:#3987e5;--c1:#d95926;--c2:#199e70;--c3:#c98500;--serif:'Instrument Serif',Georgia,serif}
+:root,:root[data-theme]{color-scheme:dark only}
+html{background:var(--bg)}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}button{font:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.shell{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
+.masthead{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;padding:26px 0 18px}
+.name{font:40px/1 var(--serif);letter-spacing:-1px;text-decoration:none}.name span{color:var(--glow)}
+.descriptor{font-size:13px;color:var(--muted);max-width:36ch}
+.boards{margin-left:auto;display:flex;gap:6px;font-size:14px}.boards a{text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:999px;color:var(--soft);min-height:44px;display:inline-flex;align-items:center}.boards a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5vw;align-items:end;padding:18px 0 26px}
+.eyebrow{font-size:13px;color:var(--glow)}
+h1{font:clamp(44px,6vw,84px)/.98 var(--serif);letter-spacing:-.03em;margin-top:12px;text-wrap:balance}h1 em,h2 em{color:var(--glow)}
+.dek{font-size:17px;font-weight:300;color:var(--soft);max-width:52ch}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border:1px solid var(--rule);height:clamp(560px,calc(100vh - 96px),860px)}
+.stage{position:relative;background:#050605;min-height:0;height:100%;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.camui{flex:0 0 auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+.camui span{padding:6px 10px;border-radius:999px;background:rgba(11,13,11,.7)}.camui.moved span{color:var(--ink);box-shadow:inset 0 0 0 1px var(--glow)}
+.cammode{display:flex;border:1px solid var(--glow);border-radius:999px;overflow:hidden;background:rgba(11,13,11,.82)}.cammode button{min-height:40px;padding:0 14px;border:0;background:none;color:var(--soft);cursor:pointer;font-size:14px}.cammode button[aria-pressed=true]{background:var(--glow);color:var(--bg)}
+.camreset{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--glow);background:rgba(11,13,11,.82);color:var(--ink);cursor:pointer;font-size:14px}.camreset:hover{background:var(--glow);color:var(--bg)}.camreset[hidden]{display:none!important}
+.scenepick{position:absolute;right:14px;top:12px;z-index:3;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.scenepick select{width:auto;max-width:min(320px,52vw);background:rgba(11,13,11,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hud{position:absolute;left:16px;right:min(360px,48%);top:14px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--soft);pointer-events:none;text-shadow:0 1px 6px #000}
+.hud b{display:block;font:24px/1.1 var(--serif);font-weight:400;color:var(--ink)}
+.stagefoot{position:absolute;left:16px;right:14px;bottom:14px;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;pointer-events:none}.stagefoot .camui{pointer-events:auto}
+.phase{margin:0;flex:1 1 auto;min-width:0;max-width:34ch;overflow-wrap:anywhere;font:clamp(22px,2.6vw,34px)/1 var(--serif);pointer-events:none;text-shadow:0 2px 12px #000}
+.phase small{display:block;font:13px 'DM Sans';color:var(--muted);margin-top:6px}
+.side{padding:20px;display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--rule);background:var(--card);min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}.side>*{flex-shrink:0}
+.side h3{font:22px/1.1 var(--serif);font-weight:400}
+.lbl{font-size:13px;color:var(--muted);margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--soft);cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{width:100%;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+input[type=range]{width:100%;accent-color:var(--glow);height:28px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--glow);background:none;color:var(--ink);cursor:pointer;font-size:15px}
+.btn.solid{background:var(--glow);color:var(--bg)}
+[hidden]{display:none!important}
+.sndgate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--glow);background:rgba(11,13,11,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink);font-size:15px;cursor:pointer;display:flex;align-items:center;gap:10px;white-space:nowrap;animation:gatepulse 2.4s ease-in-out infinite}
+.sndgate span{color:var(--glow);font-size:18px}.sndgate:hover{background:var(--glow);color:var(--bg)}.sndgate:hover span{color:var(--bg)}
+@keyframes gatepulse{50%{box-shadow:0 0 0 8px rgba(184,199,176,.12)}}
+@media(prefers-reduced-motion:reduce){.sndgate{animation:none}}
+.npins{position:absolute;inset:0;z-index:2;pointer-events:none}
+.npin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);background:var(--glow);color:var(--bg);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 1px var(--glow),0 2px 10px rgba(0,0,0,.6);padding:0}
+.npin::after{content:'';position:absolute;inset:-12px}
+.npin.off{background:rgba(11,13,11,.75);color:var(--glow);border:1px dashed var(--glow);box-shadow:none}
+.npin.open{outline:2px solid var(--ink);outline-offset:3px}
+.npin.draft{pointer-events:none;font-size:18px}
+.stage.placing,.stage.placing canvas{cursor:crosshair!important}
+.npop{position:absolute;z-index:4;width:min(300px,calc(100% - 24px));padding:14px;border:1px solid var(--glow);border-radius:12px;background:rgba(11,13,11,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.npop textarea{width:100%;box-sizing:border-box;min-height:96px;padding:10px;border-radius:8px;border:1px solid var(--rule);background:#0b0d0b;color:var(--ink);font:inherit;resize:vertical}
+.npop textarea:focus{outline:2px solid var(--glow);outline-offset:1px}
+.nmeta{margin:0 0 6px;font-size:12px;color:var(--muted)}.nbody{margin:0 0 12px;white-space:pre-wrap;line-height:1.45}
+.nrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.nrow .btn{min-height:36px;padding:0 14px;font-size:13px}
+#noteAdd[aria-pressed=true]{background:var(--glow);color:var(--bg)}
+.devnotes{border-top:1px solid var(--rule);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.devnotes h3{margin:0;font:20px/1.2 var(--serif);font-weight:400}
+.dnunlock label{font-size:13px;color:var(--soft)}.dnrow{display:flex;gap:6px;margin-top:6px}
+.dnrow input{flex:1;min-width:0;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--rule);background:#0b0d0b;color:var(--ink);font:inherit}
+.dnrow .btn{padding:0 14px;min-height:40px}
+.dnlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.dnitem{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:8px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.dnitem:hover{border-color:var(--rule);background:rgba(255,255,255,.03)}
+.dnnum{flex:0 0 22px;height:22px;border-radius:50%;background:var(--glow);color:var(--bg);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.dntxt{min-width:0;display:flex;flex-direction:column;gap:2px}.dnline{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.dntxt em{font-style:normal;color:var(--muted);margin-right:6px}
+.npin.team.pending{background:var(--ember);box-shadow:0 0 0 1px var(--ember),0 2px 10px rgba(0,0,0,.6)}
+.npin.team.approved{background:var(--glow)}.npin.team.approved::before{content:'✓';position:absolute;right:-6px;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--bg);color:var(--glow);font-size:10px;line-height:14px;text-align:center}
+.npin.team.declined{background:#3a3d38;color:var(--soft);box-shadow:0 0 0 1px #5b5f57}
+.npin.off.team.pending{background:rgba(11,13,11,.75);color:var(--ember);border-color:var(--ember)}
+.dnnum.team.pending{background:var(--ember)}.dnnum.team.declined{background:#3a3d38;color:var(--soft)}
+.stchip{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:999px;font-size:11px;letter-spacing:.02em;border:1px solid}
+.stchip.pending{color:var(--ember);border-color:var(--ember)}.stchip.approved{color:var(--glow);border-color:var(--glow)}.stchip.declined{color:var(--muted);border-color:#5b5f57}
+.dntop{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.dntop .stchip{margin:0;font-size:10px;padding:0 7px}.dnline{display:block}
+.dncount{margin:0;font-size:13px;color:var(--ember)}.dncount:empty{display:none}
+.nreply{margin:0 0 10px;padding:8px 10px;border-left:2px solid var(--glow);background:rgba(184,199,176,.06);font-size:13px;white-space:pre-wrap}
+.npop textarea+.nrow{margin-top:8px}.npop .nbody+textarea{min-height:56px}
+.dnempty{font-size:13px;color:var(--muted)}
+.dnlock{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.ctlrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ctlrow .btn{padding:0 6px;font-size:14px;white-space:nowrap;text-align:center;display:flex;align-items:center;justify-content:center;min-width:0}
+.toggle{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--soft);min-height:40px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--glow)}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.view{border-top:1px solid var(--rule);padding-top:16px}.vrow{display:grid;grid-template-columns:1.4em minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+#cv{touch-action:none;cursor:grab}#cv:active{cursor:grabbing}.stage:focus-visible{outline:2px solid var(--glow);outline-offset:-2px}
+.snd{border-top:1px solid var(--rule);padding-top:16px}.sndout{display:grid;grid-template-columns:auto auto;gap:3px 12px;font-size:13px;margin:12px 0 6px;color:var(--muted)}.sndout dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.trace{position:relative;height:150px;border:1px solid var(--rule);border-top:0;background:var(--bg)}
+.trace svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.banner{border:1px solid var(--ember);padding:12px 16px;font-size:14px;line-height:1.55;margin-top:18px;max-width:86ch}.banner b{color:var(--ember);font-weight:500}
+.board{margin-top:56px}
+.board header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+h2{font:clamp(34px,4vw,52px)/1.05 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.board header p{font-size:14px;color:var(--muted);max-width:56ch}
+.masonry{columns:4 220px;column-gap:14px}
+.pin{display:block;width:100%;margin:0 0 14px;padding:0;border:1px solid var(--rule);background:#000;cursor:pointer;break-inside:avoid;position:relative;text-align:left;color:var(--ink)}
+.pin img{display:block;width:100%;height:auto;transition:opacity .3s}
+.pin span{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.pin span em{font-style:normal;color:var(--muted);font-size:13px}
+.pin[aria-pressed=true]{border-color:var(--glow);outline:2px solid var(--glow);outline-offset:2px}
+.pin:hover img{opacity:.85}
+.maps{margin-top:56px;border-top:1px solid var(--ink)}
+.maps ol{list-style:none;margin:0;padding:0}
+.maps li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,1fr) auto;gap:20px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.maps strong{font:22px/1.2 var(--serif);font-weight:400}.maps span{color:var(--soft);font-size:15px}
+.ev{font-size:13px;white-space:nowrap}.ev.d{color:var(--glow)}.ev.l{color:#d8b36a}.ev.c{color:var(--muted)}
+/* personas */
+.personas{margin-top:56px}
+.personas>header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.personas>header p{font-size:14px;color:var(--muted);max-width:60ch}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--rule);margin:18px 0 8px}
+.how div{background:var(--bg);padding:18px 20px}.how b{font:20px/1.2 var(--serif);font-weight:400;display:block;margin-bottom:6px}.how p{font-size:14px;color:var(--soft);line-height:1.55}
+.persona{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:32px;padding:32px 0;border-top:1px solid var(--rule)}
+.persona:first-of-type{border-top:1px solid var(--ink)}
+.persona h3{font:clamp(34px,3.6vw,46px)/1 var(--serif);font-weight:400}
+.persona .line{font-size:16px;color:var(--soft);margin-top:8px;font-weight:300}
+.trio{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.trio span{font-size:13px;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;color:var(--soft)}.trio span b{font-weight:500;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+.stats div{font-size:12px;color:var(--muted)}.stats strong{display:block;font:26px/1.1 var(--serif);font-weight:400;color:var(--ink)}
+.persona blockquote{margin:0 0 10px;font:19px/1.3 var(--serif);color:var(--ink);padding-left:14px;border-left:1px solid var(--rule)}
+.persona h4{font-size:13px;font-weight:400;color:var(--glow);margin:0 0 8px}
+.persona ul{margin:0 0 18px;padding-left:18px;color:var(--soft);font-size:15px;line-height:1.6}.persona li+li{margin-top:6px}
+.persona .tag{font-size:12px;margin-left:6px}
+.ages{display:grid;gap:6px;margin-bottom:18px}
+.age{display:grid;grid-template-columns:4.2em minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:13px;color:var(--soft)}
+.age .tr{height:10px;background:#1a1d19;border-radius:0 4px 4px 0;position:relative}.age .fl{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;background:var(--ember)}
+.age .fl.thin{background:repeating-linear-gradient(45deg,#e07a4f 0 3px,transparent 3px 6px)}
+.age b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.age i{font-style:normal;color:var(--muted)}
+.mods{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+@media(max-width:900px){.persona{grid-template-columns:minmax(0,1fr);gap:18px}.how{grid-template-columns:minmax(0,1fr)}}
+footer{padding:36px 0 48px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:900px){.studio{grid-template-columns:minmax(0,1fr);height:auto}.stage{min-height:0;height:auto;aspect-ratio:16/10}.side{overflow:visible;border-left:0;border-top:1px solid var(--rule)}.intro{grid-template-columns:minmax(0,1fr)}.maps li{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:600px){.stagefoot{left:12px;right:10px;bottom:10px;flex-direction:column-reverse;align-items:stretch;gap:10px}.camui{flex-wrap:wrap;justify-content:flex-end;gap:6px}.camui span{font-size:12px}.scenepick{left:12px;right:12px}.scenepick span{display:none}.scenepick select{max-width:none;width:100%}.hud{top:66px;right:16px}.boards{margin-left:0}.stage{aspect-ratio:auto;height:clamp(520px,150vw,86svh)}.hud b{font-size:20px}
+ #camRead{order:-1;flex-basis:100%;text-align:right;font-size:11px}#camRead{padding:2px 4px;background:none}.camui.moved #camRead{box-shadow:none;color:var(--glow)}.selinfo{display:none}}
+
+.boards{flex-wrap:wrap}
+.hud{right:16px}
+.tg{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--muted);cursor:pointer;font-size:13px}
+.tg[aria-pressed=true]{border-color:var(--glow);color:var(--ink)}
+.tip{position:absolute;z-index:4;pointer-events:none;max-width:260px;padding:10px 12px;border:1px solid var(--glow);border-radius:10px;background:rgba(11,13,11,.94);font-size:13px;line-height:1.45;color:var(--soft)}
+.tip b{color:var(--ink);font-weight:500;display:block}
+.who h3{font:24px/1.1 var(--serif);font-weight:400;margin:0 0 6px}
+.who dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:8px 0 0}.who dt{color:var(--muted)}.who dd{margin:0;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.trace canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.cast{margin-top:56px}.cast>header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:14px}.cast>header p{font-size:14px;color:var(--muted);max-width:64ch}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--rule)}
+.cgrid>div{background:var(--bg);padding:20px}.cgrid h3{font:24px/1.15 var(--serif);font-weight:400;margin:0 0 4px}.cgrid p{font-size:14px;color:var(--soft);line-height:1.5;margin:0 0 10px}
+.ct{width:100%;border-collapse:collapse;font-size:14px}.ct th{text-align:left;font-weight:400;color:var(--muted);padding:6px 10px 6px 0;border-bottom:1px solid var(--rule)}
+.ct td{padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);color:var(--soft);vertical-align:top}.ct td:first-child{color:var(--ink)}.ct .num{text-align:right;font-variant-numeric:tabular-nums}
+.ev{font-size:12px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;white-space:nowrap}.ev.m{border-color:var(--glow);color:var(--glow)}.ev.d{border-color:#d8b36a;color:#d8b36a}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+
+.boards{flex-wrap:wrap}.boards a.g2{margin-left:18px}@media(max-width:700px){.boards a.g2{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <a class="name" href="index.html">Painwaves<span>.</span></a>
+    <p class="descriptor">Translating pain and relief into sound, from measured data. Producer's R&amp;D desk.</p>
+    <nav class="boards" aria-label="Boards"><a href="index.html">Science 1</a><a href="science2.html">Science 2</a><a href="creative.html" class="g2">Creative 1</a><a href="creative2.html">Creative 2</a><a href="creative3.html">Creative 3</a><a href="creative4.html" aria-current="page">Creative 4</a><a href="creative5.html">Creative 5</a><a href="creative6.html">Creative 6</a><a href="creative9.html">Creative 9</a></nav>
+  </header>
+  <section class="intro">
+    <div><p class="eyebrow">Creative board 4 · the duo</p><h1>Two curves. <em>Two clarinets.</em></h1></div>
+    <p class="dek">The Spectrum chart on Science 2 draws two curves for one person: how strong each brain rhythm is with eyes closed, and with eyes open. Here each curve is a clarinet. The piece reads the chart from left to right, from the slowest rhythms to the fastest. At every point on the chart the two players sound together, each at the height of its own curve, so the interval between them is the gap between the curves at that frequency. How long a note lasts depends on whether there is a real rhythm under it. Where the curve rises in a bump above the dips on either side, the player sustains: held where the readings hold, slurred where the curve moves smoothly, accented at the tops of the peaks. Where there is no bump, only background, every reading is a short tongued note, and the notes lengthen as a bump begins to form. The line grows louder and brighter wherever the curve rises in a bump, which is where a real rhythm lives. The start of each tongued note is shaped by the pain envelope from Creative 1 and 2. Where the curves run together the two clarinets meet on one note. Where they pull apart, as they do at the alpha peak, the two lines open into harmony.</p>
+  </section>
+  <section class="studio" aria-label="Duo">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="The spectrum chart with both curves, and the notes each clarinet plays on its curve"></canvas>
+      <button class="sndgate" id="sndGate"><span aria-hidden="true">♪</span> Click to hear the duo</button>
+      <div class="hud" id="hud"></div>
+      <div class="stagefoot"><p class="phase" id="phase"></p></div>
+    </div>
+    <aside class="side">
+      <div><label class="lbl" for="lis">Whose spectrum</label><select id="lis"></select></div>
+      <div><label class="lbl" for="scl">Scale</label><select id="scl"><option value="chrom">Chromatic · every semitone, no chords</option><option value="modal">Modal · G Dorian or B♭ pentatonic, by pain rating</option></select></div>
+      <div class="who" id="who"></div>
+      <div><span class="lbl">Players</span><div class="chips" id="vChips"></div></div>
+      <div class="snd"><span class="lbl">Sound · two clarinets, recorded notes</span><div class="row"><button class="btn solid" id="sndBtn" aria-pressed="false">Sound on</button></div>
+        <label class="lbl" for="vol" style="margin-top:10px">Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.6">
+        <label class="lbl" for="hall">Hall <span id="hallOut"></span></label><input type="range" id="hall" min="0" max="1" step="0.01" value="0.25">
+        <p class="note" id="sndMsg">Each note is a recording of a real clarinet, tuned and shaped by the data. Both players use the same instrument; the first sits left, the second right.</p></div>
+      <div class="row ctlrow"><button class="btn solid" id="playBtn">Pause</button><button class="btn" id="restart">Restart</button></div>
+      <p class="note">Tip: click the strip below to jump to any frequency.</p>
+    </aside>
+  </section>
+  <div class="trace" id="trace" aria-label="How far apart the two curves are at each frequency, with the current position"><canvas id="tr"></canvas></div>
+  <p class="banner" style="border-color:var(--glow)"><b style="color:var(--glow)">What is measured and what is staged.</b> Both curves are this person's own recording: the strength of each rhythm from 1 to 45 cycles a second, averaged over minutes of rest. The left-to-right order is frequency, not time; nothing here unfolds the way it did in the room. The key, the chords under each band of rhythms, and the rules for taking turns are staging. No clarinets were involved in the study.</p>
+
+  <section class="cast" id="cast">
+    <header><h2>How the duo is <em>written</em></h2><p>Six rules turn the chart into a piece for two. The counts are for the person selected above.</p></header>
+    <div class="cgrid">
+      <div><h3>1 · One curve each</h3>
+        <table class="ct"><thead><tr><th>Player</th><th>Curve</th><th>Plays on</th><th class="num">Notes</th></tr></thead><tbody id="tWho"></tbody></table>
+        <p class="note" style="margin-top:10px">The chart has a reading every half a cycle a second, and it holds both values: eyes closed and eyes open. Both players sound at every reading, so they attack together and you hear the two curves at the same frequency at the same moment. <span class="ev m">Measured</span> <span class="ev d">Design</span></p></div>
+      <div><h3>2 · Height on the chart is pitch</h3><p>The stronger the rhythm, the higher the note, over about two and a half octaves of the clarinet. Both players share one scale, so when the curves cross the lines cross too. Stronger is also louder and brighter; the piece thins out toward the fast rhythms because the brain does.</p>
+        <table class="ct"><tbody id="tRange"></tbody></table><p class="note" style="margin-top:10px"><span class="ev m">Measured</span> <span class="ev d">Design</span></p></div>
+      <div><h3>3 · A scale from the pain rating, a chord from each band</h3><p id="keyP"></p>
+        <table class="ct"><thead><tr><th>Band of rhythms</th><th>Cycles a second</th><th>Chord</th></tr></thead><tbody id="tHarm"></tbody></table>
+        <p class="note" id="harmNote" style="margin-top:10px"></p></div>
+      <div><h3>4 · Short notes and sustained lines</h3>
+        <table class="ct"><thead><tr><th>On the chart</th><th>In the playing</th><th class="num">Count</th></tr></thead><tbody id="tSpace"></tbody></table>
+        <p class="note" style="margin-top:10px">Each player sounds every reading of its curve: short where there is only background, sustained where a rhythm rises above it. The accents are saved for the peaks, so the alpha peak is still the sharpest moment. <span class="ev m">Measured</span> <span class="ev d">Design</span></p></div>
+      <div><h3>5 · Attack, decay, sustain, release</h3><p>Every note takes the pain envelope built on Creative 1 and 2, fed with this person's own numbers.</p>
+        <table class="ct"><thead><tr><th>Stage</th><th>Set by</th><th class="num">Here</th></tr></thead><tbody id="tArt"></tbody></table>
+        <p class="note" style="margin-top:10px" id="vibNote"></p></div>
+      <div><h3>6 · Where they meet and part</h3><p>The gap between the two curves is the interval between the two clarinets. The strip under the stage draws that gap across the whole chart.</p>
+        <table class="ct"><tbody id="tMeet"></tbody></table><p class="note" style="margin-top:10px">For most people the widest gap is at the alpha peak: alpha is strong with eyes closed and drops when they open. <span class="ev m">Measured</span></p></div>
+    </div>
+  </section>
+</div>
+<footer class="shell"><span>Painwaves · Creative board 4 · Daniel Roversi</span><span>Clarinet recordings: VSCO 2 Community Edition by Versilian Studios (public domain, CC0). Data: Munich chronic-pain EEG (May et al. 2021, CC BY-NC-SA), 41 of the recordings analysed for Science 2. Non-commercial use.</span></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
+const SEC=1.2/1.3,LOM=50,HIM=79,TAIL=3; // seconds per chart point; D3 to G5
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],mtof=m=>440*Math.pow(2,(m-69)/12),nname=m=>NOTE[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const BANDS=[['Delta',1,4],['Theta',4,8],['Alpha',8,13],['Low beta',13,20],['High beta',20,30],['Low gamma',30,38],['High gamma',38,45.1]];
+const KEYS={minor:{n:'G Dorian',to:7,fi:2,sc:[7,9,10,0,2,4,5],ch:[['G minor',[7,10,2]],['C major',[0,4,7]],['B♭ major',[10,2,5]],['D minor',[2,5,9]],['F major',[5,9,0]],['C major',[0,4,7]],['G minor',[7,10,2]]]},
+  major:{n:'B♭ major pentatonic',to:10,fi:5,sc:[10,0,2,5,7],ch:[['B♭ major',[10,2,5]],['G minor',[7,10,2]],['B♭ major',[10,2,5]],['G minor',[7,10,2]],['F suspended',[5,7,0]],['G minor',[7,10,2]],['B♭ major',[10,2,5]]]}};
+const ALL12=[0,1,2,3,4,5,6,7,8,9,10,11];let MODE='chrom',CUR=0;const BREATH=false;
+const PN=['Clarinet 1 · eyes closed','Clarinet 2 · eyes open'],PC=[[216,196,140],[143,208,232]],rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`,DXN={CBP:'back pain',CWP:'widespread pain',JP:'joint pain',NP:'neuropathic pain',PHN:'post-shingles pain',PNP:'nerve pain'};
+const IVN=['unison','minor second','major second','minor third','major third','fourth','tritone','fifth','minor sixth','major sixth','minor seventh','major seventh'];
+let DUO=null,S=null,clock=0,playing=true,last=0;const ON=[true,true];
+const quant=(t,set)=>{let best=LOM,bd=1e9;for(let m=LOM-2;m<=HIM+3;m++){if(!set.includes(((m%12)+12)%12))continue;const d=Math.abs(m-t);if(d<bd-1e-9){bd=d;best=m}}return best};
+const bandOf=f=>{for(let k=0;k<BANDS.length;k++)if(f<BANDS[k][2])return k;return BANDS.length-1};
+// ---------- the piece: two curves, taking turns
+const build=r=>{const F=DUO.f,n=F.length,CV=[r.psdC,r.psdO],all=CV[0].concat(CV[1]),lo=Math.min(...all),hi=Math.max(...all),pain=r.g==='pa'?r.cur:0,K0=KEYS[pain>=4?'minor':'major'],K=MODE==='chrom'?{...K0,n:'Chromatic',chrom:true,base:K0.n,sc:ALL12,ch:K0.ch.map(()=>['no chord',ALL12])}:K0,T=v=>LOM+(v-lo)/(hi-lo)*(HIM-LOM);
+  // the pain profile from boards 1 and 2 shapes every note: attack from the N2 latency at this rating, decay from how much the curve carries over, a fixed sustain level, release from alpha
+  const lat=DUO.n2lat,rr=cl(pain,1,10),li=Math.floor(rr)-1,n2=lat[li]*(1-(rr-1-li))+lat[Math.min(9,li+1)]*(rr-1-li),att=Math.max(.002,.03*n2/230),sus=.35,rel=[0,1].map(v=>.25+3.5*r.ash[v]),maxRep=Math.round(1+(r.sens!=null?-.4+1.2*r.sens/33:0));
+  // rhythm above the background: a bump in the curve, measured from the straight line joining the dips on either side of it
+  const hold=[0,1].map(v=>{const c=CV[v],y=c.map((_,i)=>(c[Math.max(0,i-1)]+c[i]+c[Math.min(n-1,i+1)])/3),mins=[];for(let i=1;i<n-1;i++)if(y[i]<=y[i-1]&&y[i]<y[i+1])mins.push(i);
+    const out=new Array(n).fill(0);out.mins=mins;for(let k=0;k<mins.length-1;k++){const a=mins[k],b=mins[k+1];for(let i=a+1;i<b;i++){const base=c[a]+(c[b]-c[a])*(Math.log(F[i]/F[a])/Math.log(F[b]/F[a]));out[i]=cl((c[i]-base-.05)/.3,0,1)}}return out});
+  // peaks: a reading higher than its neighbours, scored by how far it stands above the dips on either side
+  const pk=[0,1].map(v=>{const y=CV[v].map((_,i)=>(CV[v][Math.max(0,i-1)]+CV[v][i]+CV[v][Math.min(n-1,i+1)])/3);return y.map((yy,i)=>{if(i<2||i>n-2||!(yy>y[i-1]&&yy>=y[i+1]))return 0;const W=8,l=Math.min(...y.slice(Math.max(0,i-W),i)),r=Math.min(...y.slice(i+1,i+W+1)),p=yy-Math.max(l,r);return p>=.06?cl(p/.45,.25,1):0})});
+  // breaths. A normal breath is silent and needs a dip in the curve outside a bump. If the air runs out with no such place, the player is forced into circular breathing: the tone carries on and air is sniffed in
+  const airU=[0,1].map(v=>{const a=[0];for(let i=1;i<n;i++)a.push(a[i-1]+SEC*(.3+.7*cl((hold[v][i-1]+hold[v][i])/2/.5,0,1)));return a});
+  const brAt=[[],[]],brInfo=[[],[]],REFILL=6.5;[0,1].forEach(v=>{if(!BREATH)return;const c=CV[v],big=new Set(hold[v].mins);let lastT=0;for(let i=4;i<n-4;i++){const t=i*SEC,d=airU[v][i]-lastT,small=c[i]<c[i-1]&&c[i]<=c[i+1],bump=hold[v][i]>.3||hold[v][i-1]>.3;
+      const can=!bump&&((big.has(i)&&d>=6)||(small&&d>=10))&&!brInfo[1-v].some(o=>!o.circ&&Math.abs(o.t-t)<1.6);
+      if(can){brAt[v].push(i);brInfo[v].push({t,gap:cl(.3+.04*d,.42,.85),len:d,fd:cl(rel[v]*.3,.3,.6),circ:false,a:airU[v][i]});lastT=airU[v][i]}
+      else if(d>=13){brInfo[v].push({t,gap:0,len:d,fd:0,circ:true});lastT=airU[v][i]-REFILL}}});
+  const ev=[[],[]],pe=[null,null],la=[null,null],pT=[null,null],cnt={uni:0,acc:0,att:0,slur:0,tie:0,breath:0,fast:0,stac:0};
+  // both players read every point of the chart on one continuous breath: held while the reading stays, slurred when it moves, tongued on a leap or after a breath, accented on a peak
+  for(let i=0;i<n;i++){const f=F[i],t=i*SEC,b=bandOf(f),here=[null,null];const sc=K.sc;
+    for(let v=0;v<2;v++){const tv=T(CV[v][i]),nx=i+1<n?T(CV[v][i+1]):tv,fast=!(pT[v]!=null&&Math.abs(tv-pT[v])<=.6&&Math.abs(nx-tv)<=.6);pT[v]=tv;const q=quant(tv,fast?sc:K.ch[b][1]);here[v]=q;
+      const carry=cl(1-Math.abs(nx-tv)/1.5,0,1),br=brAt[v].includes(i);if(br)cnt.breath++;
+      const base={v,t,m:q,i,f,val:CV[v][i],h:(CV[v][i]-lo)/(hi-lo),fast,b,br},sv=hold[v][i],strike=(g,a,len)=>{const e={...base,kind:'att',g,acc:a,len:len||0,att,dec:.35*(.7+.875*carry),rel:rel[v]};e.la=e;ev[v].push(e);la[v]=e;pe[v]=e};
+      if(pk[v][i]>0){strike(1+.5*pk[v][i],pk[v][i]);cnt.acc++}
+      else if(!pe[v]||br){strike(.85,0);cnt.att++}
+      else if(sv<.5){strike(.8,0,SEC*(.3+.6*sv/.5));cnt.stac++}
+      else if(q===pe[v].m)cnt.tie++;
+      else if(Math.abs(q-pe[v].m)<=4){const e={...base,kind:'slur',la:la[v]};ev[v].push(e);pe[v]=e;cnt.slur++}
+      else{strike(.85,0);cnt.att++}
+      if(fast)cnt.fast++}
+    if(here[0]===here[1])cnt.uni++}
+  const end=(n-1)*SEC+2.2;
+  const gap=F.map((_,i)=>CV[0][i]-CV[1][i]);let cross=0;for(let i=1;i<n;i++)if(Math.sign(gap[i])!==Math.sign(gap[i-1])&&gap[i]!==0)cross++;let wi=0;gap.forEach((g,i)=>{if(Math.abs(g)>Math.abs(gap[wi]))wi=i});
+  const O={r,F,n,CV,lo,hi,pain,K,T,used:new Set(ev[0].concat(ev[1]).map(e=>e.m)).size,ev,hold,pk,brT:brAt.map(a=>a.map(i=>i*SEC)),br:brInfo,REFILL,notes:ev[0].concat(ev[1]),by:ev,cnt,gap,cross,wi,total:end+TAIL,end,att,sus,rel,n2,maxRep,airU,eq:m=>lo+(m-LOM)/(HIM-LOM)*(hi-lo)};
+  // the sound of each player sampled ten times a second, for drawing and for the counts
+  O.rib=[0,1].map(v=>{const a=[];for(let t=0;t<O.total;t+=.1){const x=voiceAt(O,v,t);a.push({t,m:x.e?x.e.m:null,a:x.vol})}return a});return O};
+const adsr=(age,e,sus)=>age<0?0:age<e.att?age/e.att:age<e.att+e.dec?sus+(1-sus)*Math.exp(-3*(age-e.att)/e.dec):(sus+(1-sus)*Math.exp(-3))*Math.exp(-4.5*(age-e.att-e.dec)/e.rel);
+const fAt=t=>cl(1+t/SEC*.5,1,45),at=(a,f)=>{const x=cl((f-1)*2,0,a.length-1.001),i=Math.floor(x),q=x-i;return a[i]*(1-q)+a[i+1]*q};
+const voiceAt=(O,v,t)=>{const E=O.ev[v],f=fAt(t);let k=-1;for(let j=0;j<E.length&&E[j].t<=t;j++)k=j;const val=at(O.CV[v],f);if(k<0)return{k,e:null,nt:null,vol:0,env:0,hold:0,val,ph:'silent',age:0,b:0,inh:0,droop:0,ex:0,airn:0};
+  // air: inside a bump the line is held at full; with no bump each note is short and only a thread of tone joins it to the next. Before each breath it fades over a time set by the release, then there is a short silence
+  const e=E[k],L=e.la,age=t-L.t,bump=at(O.hold[v],f),B=O.br[v];let ps=0,pe=O.end-.2,fdE=1.4,air=1,inh=0,gapNow=false,spent=0,circ=0;
+  for(const b of B){if(b.circ){if(b.t<=t){spent+=O.REFILL;const x=(t-b.t)/.45;if(x<1)circ=Math.sin(Math.PI*x)}continue}if(b.t<=t){ps=b.t;spent=0}else{pe=b.t-b.gap;fdE=b.fd;if(t>=pe)gapNow=true;break}}
+  // one breath: a soft entry, then the air is spent. After about five seconds the tone starts to tire: weaker, thinner, a few cents flat and unsteady. A silent breath at a dip restores it; circular breathing restores part of it without stopping the tone
+  const aAt=x=>at(O.airU[v],fAt(x)),airAge=Math.max(0,aAt(t)-aAt(ps)-spent),ex=gapNow||!BREATH?0:cl((airAge-5)/9,0,1),shake=Math.sin(6.283*5.3*t+2.2*Math.sin(6.283*.7*t+v));
+  if(gapNow||t>=O.end-.2)air=0;else air=(ps>0?.72+.28*sm((t-ps)/.22):1)*(1-.38*Math.pow(ex,1.5))*(1+.07*ex*shake)*(1-.16*circ)*sm((pe-t)/fdE);
+  inh=circ;const droop=gapNow?0:-16*ex*ex+3*ex*shake-6*circ;
+  const fl=.15+.85*cl(bump/.5,0,1),ad=adsr(age,L,O.sus)*L.g*(L.len&&age>L.len?Math.exp(-(age-L.len)/.05):1),env=Math.max(ad,fl)*air,h=cl((val-O.lo)/(O.hi-O.lo),0,1),vol=(.4+.6*h)*env;
+  const ph=gapNow?'breath':vol<.012?'silent':circ>.05?'circular breathing':ad>fl?(age<L.att?'attack':'decay'):pe-t<fdE?'tapering':ex>.45?'tiring':fl<.35?'between short notes':'sustained';return{k,e,nt:vol<.012?null:e,vol,env,hold:bump,val,ph,age,inh,droop,ex,airn:vol*(.004+.04*ex),acc:L.acc&&age<.3?L.acc:0,b:cl(h*1.1-.15+(L.acc&&age<.3?.3*L.acc:0)-.35*ex,0,1)}};
+const now=t=>{const f=fAt(t),b=bandOf(f),V=[0,1].map(v=>voiceAt(S,v,t));return{t,f,b,V,iv:V[0].nt&&V[1].nt?Math.abs(V[0].nt.m-V[1].nt.m):null}};
+// ---------- sound: recorded clarinet notes, one voice per player
+let AC=null,MGN=null,WET=null,CL=null,sound=false,VX=[null,null];
+const msg=t=>{$('#sndMsg').textContent=t};
+const impulse=ac=>{const len=Math.floor(ac.sampleRate*3),b=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0,seed=ch?97531:13579;
+    for(let i=0;i<len;i++){seed=(seed*1664525+1013904223)>>>0;const w=seed/2147483648-1,t=i/ac.sampleRate;lp+=(w-lp)*(.5*Math.exp(-t/1.1)+.08);d[i]=t<.012?0:lp*Math.exp(-(t-.012)/.7)*(1-Math.exp(-(t-.012)/.02))}}return b};
+const loadCl=async()=>{const man=await fetch('clar.json').then(r=>{if(!r.ok)throw new Error('clar.json '+r.status);return r.json()}),ab=await fetch(man.file).then(r=>{if(!r.ok)throw new Error(man.file+' '+r.status);return r.arrayBuffer()}),buf=await AC.decodeAudioData(ab);
+  const d=buf.getChannelData(0),first=Object.values(man.notes).flatMap(o=>Object.values(o)).reduce((a,b)=>b[0]<a[0]?b:a);let i=0;const end=Math.min(d.length,Math.floor((first[0]+.3)*buf.sampleRate));while(i<end&&Math.abs(d[i])<.004)i++;
+  CL={man,buf,off:cl(i/buf.sampleRate-first[0],-.02,.08),keys:Object.keys(man.notes).map(Number)}};
+const startSound=async()=>{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MGN=AC.createGain();const dry=AC.createGain(),cv=AC.createConvolver();cv.buffer=impulse(AC);WET=AC.createGain();dry.gain.value=.9;dry.connect(MGN);cv.connect(WET).connect(MGN);MGN.connect(AC.destination);
+    VX=[0,1].map(v=>{const vca=AC.createGain();vca.gain.value=0;const tone=AC.createBiquadFilter();tone.type='lowpass';tone.frequency.value=v?5200:9000;vca.connect(tone);if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=v?.45:-.45;tone.connect(p);p.connect(dry);p.connect(cv)}else{tone.connect(dry);tone.connect(cv)}const ns=AC.createBufferSource(),nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter(),hp=AC.createBiquadFilter(),ng=AC.createGain();bp.type='bandpass';bp.frequency.value=v?1500:1900;bp.Q.value=.6;hp.type='highpass';hp.frequency.value=600;ng.gain.value=0;ns.connect(bp).connect(hp).connect(ng).connect(tone);ns.start();return{vca,ng,vo:null,lastK:-2,lastT:0}});
+    setVol();msg('Loading the clarinets…');loadCl().then(()=>msg('Each note is a recording of a real clarinet, tuned and shaped by the data. Both players use the same instrument; the first sits left, the second right.')).catch(e=>{console.error(e);msg('The clarinet recordings could not be loaded, so there is no sound: '+e.message)})}
+  await AC.resume();sound=true;ui()};
+const setVol=()=>{$('#hallOut').textContent=Math.round($('#hall').value*100)+'%';if(!MGN)return;MGN.gain.value=sound?+$('#vol').value*1.3:0;WET.gain.value=+$('#hall').value*.8};
+const ui=()=>{$('#sndBtn').textContent=sound?'Sound off':'Sound on';$('#sndBtn').setAttribute('aria-pressed',sound);$('#sndGate').hidden=sound;$('#playBtn').textContent=playing?'Pause':'Play';setVol()};
+const release=(v,tc)=>{if(!v)return;const t=AC.currentTime;v.env.gain.cancelScheduledValues(t);v.env.gain.setTargetAtTime(0,t,tc);v.L.forEach(l=>l.src.stop(t+tc*8+.1))};
+const startNote=(X,m,tong)=>{const key=CL.keys.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a),it=CL.man.notes[key],t=AC.currentTime,env=AC.createGain(),o={m,env,L:[]},old=X.vo;
+  if(tong||!old){release(old,.03);env.gain.value=1}else{old.env.gain.cancelScheduledValues(t);old.env.gain.setValueAtTime(1,t);old.env.gain.linearRampToValueAtTime(0,t+.06);old.L.forEach(l=>l.src.stop(t+.25));env.gain.value=0;env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.06)}
+  env.connect(X.vca);['p','f'].forEach(k=>{const d=it[k];if(!d)return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=CL.buf;src.loop=true;src.loopStart=d[1]+CL.off;src.loopEnd=d[2]+CL.off;src.playbackRate.value=mtof(tong||!old?m:old.m)/d[3];g.gain.value=k==='p'?1:0;src.connect(g).connect(env);
+    src.start(t,(tong||!old?d[0]:d[1]+.05)+CL.off);o.L.push({k,src,g,f0:d[3],gn:1/d[4]})});X.vo=o};
+const play=q=>{const t=AC.currentTime;[0,1].forEach(v=>{const X=VX[v],s=q.V[v],jump=Math.abs(q.t-X.lastT)>.3||q.t<X.lastT;X.lastT=q.t;
+    if(s.k!==X.lastK||jump){if(s.k<0){release(X.vo,.08);X.vo=null}else startNote(X,s.e.m,s.e.kind==='att'||jump||!X.vo);X.lastK=s.k}
+    X.ng.gain.setTargetAtTime(ON[v]?s.inh*.11+s.airn:0,t,.04);
+    if(!X.vo||s.k<0||!ON[v]){X.vca.gain.setTargetAtTime(0,t,.05);return}
+    X.vo.L.forEach(l=>{l.src.playbackRate.setTargetAtTime(mtof(X.vo.m)*Math.pow(2,s.droop/1200)/l.f0,t,.035);l.g.gain.setTargetAtTime(l.gn*(l.k==='p'?Math.cos(s.b*1.5708):Math.sin(s.b*1.5708)),t,.05)});X.vca.gain.setTargetAtTime(s.vol*3,t,s.ph==='sustained'||s.ph==='tiring'?.04:.012)})};
+// ---------- drawing: the chart itself is the score
+const cv=$('#cv'),cx=cv.getContext('2d'),tr=$('#tr'),tx=tr.getContext('2d');let W=0,H=0,DPR=1;
+const resize=()=>{DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;const q=tr.getBoundingClientRect();tr.width=q.width*DPR;tr.height=q.height*DPR};
+const draw=q=>{cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);const small=W<560,left=small?34:46,right=W-(small?10:18),top=small?168:108,bot=H-(small?128:120),X=f=>left+(f-1)/44*(right-left),pad=(S.hi-S.lo)*.06,Y=v=>bot-(v-S.lo+pad)/(S.hi-S.lo+2*pad)*(bot-top),ft=t=>1+t/SEC*.5;
+  cx.font='11px "DM Sans",system-ui,sans-serif';
+  BANDS.forEach((b,k)=>{const a=X(b[1]),e=X(Math.min(45,b[2]));if(k%2===0){cx.fillStyle='rgba(233,235,230,.03)';cx.fillRect(a,top,e-a,bot-top)}cx.fillStyle=k===q.b?'#e9ebe6':'#6f736a';cx.textAlign='center';if(!small||k===q.b){cx.fillText(small?b[0].replace('Low ','').replace('High ',''):b[0],(a+e)/2,top-18);if(!S.K.chrom)cx.fillText(S.K.ch[k][0],(a+e)/2,top-5)}});
+  cx.textAlign='right';for(let m=LOM;m<=HIM;m++){const pc=((m%12)+12)%12;if(pc!==S.K.to&&pc!==S.K.fi)continue;const y=Y(S.eq(m));cx.strokeStyle=pc===S.K.to?'rgba(233,235,230,.14)':'rgba(151,155,145,.07)';cx.lineWidth=1;cx.beginPath();cx.moveTo(left,y);cx.lineTo(right,y);cx.stroke();cx.fillStyle=pc===S.K.to?'#e9ebe6':'#979b91';cx.fillText(nname(m),left-5,y+4)}
+  cx.textAlign='center';cx.fillStyle='#979b91';[1,5,10,15,20,25,30,35,40,45].forEach(f=>cx.fillText(f,X(f),bot+14));cx.textAlign='right';cx.fillText('cycles a second',right,bot+28);
+  [0,1].forEach(v=>{cx.strokeStyle=rgba(PC[v],ON[v]?.45:.12);cx.lineWidth=1.3;cx.beginPath();S.F.forEach((f,i)=>{i?cx.lineTo(X(f),Y(S.CV[v][i])):cx.moveTo(X(f),Y(S.CV[v][i]))});cx.stroke()});
+  const nh=small?5:7,dx=X(ft(.1))-X(ft(0));[0,1].forEach(v=>{if(!ON[v])return;const c=PC[v];for(const p of S.rib[v]){if(p.m==null||p.a<.012)continue;const xx=X(ft(p.t));if(xx>right)break;const y=Y(S.eq(p.m)),hh=Math.max(.6,nh*1.5*p.a);cx.fillStyle=rgba(c,p.t+.1<=clock?.4:.9);cx.fillRect(xx,y-hh,dx+.6,2*hh)}
+    cx.font='16px "Instrument Serif",serif';cx.textAlign='center';for(const b of S.br[v]){cx.fillStyle=rgba(c,b.t<clock?.4:.95);cx.fillText(b.circ?'◦':'’',X(ft(b.t-b.gap/2)),top+14+v*12)}cx.font='11px "DM Sans",system-ui,sans-serif';
+    for(const e of S.ev[v]){const a=X(ft(e.t)),y=Y(S.eq(e.m));if(e.kind==='att'){cx.strokeStyle=rgba(c,e.t<clock?.25:.5);cx.lineWidth=1;cx.beginPath();cx.moveTo(a,Y(e.val));cx.lineTo(a,y);cx.stroke()}
+      if(e.acc){const s2=4+5*e.acc,yy=Math.min(y,Y(e.val))-nh*2.4;cx.fillStyle=rgba([233,235,230],e.t<clock?.45:1);cx.beginPath();cx.moveTo(a-s2*.7,yy-s2);cx.lineTo(a+s2*.7,yy-s2);cx.lineTo(a,yy);cx.closePath();cx.fill()}}});
+  const x=X(q.f);cx.strokeStyle='rgba(233,235,230,.7)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,top);cx.lineTo(x,bot);cx.stroke();
+  [0,1].forEach(v=>{const s=q.V[v];if(!ON[v])return;cx.fillStyle=rgba(PC[v],.9);cx.beginPath();cx.arc(x,Y(s.val),3,0,6.283);cx.fill();if(s.nt){const y=Y(S.eq(s.nt.m)),r=4+10*s.vol,g=cx.createRadialGradient(x,y,1,x,y,r*3);g.addColorStop(0,rgba(PC[v],.6));g.addColorStop(1,rgba(PC[v],0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*3,0,6.283);cx.fill();cx.fillStyle='#e9ebe6';cx.beginPath();cx.arc(x,y,4,0,6.283);cx.fill()}});
+  cx.textAlign='left';cx.fillStyle=rgba(PC[0],1);cx.fillText('— eyes closed · clarinet 1',left+6,bot-22);cx.fillStyle=rgba(PC[1],1);cx.fillText('— eyes open · clarinet 2',left+6,bot-8);
+  // the gap between the curves across the whole chart
+  const w=tr.width/DPR,h=tr.height/DPR;tx.setTransform(DPR,0,0,DPR,0,0);tx.clearRect(0,0,w,h);const TX=f=>40+(f-1)/44*(w-56),gm=Math.max(.2,...S.gap.map(Math.abs)),TY=g=>(h-10)/2+2-g/gm*((h-34)/2);
+  tx.font='12px "DM Sans",system-ui,sans-serif';tx.strokeStyle='#3a3f38';tx.beginPath();tx.moveTo(40,TY(0));tx.lineTo(w-16,TY(0));tx.stroke();
+  tx.beginPath();tx.moveTo(TX(1),TY(0));S.F.forEach((f,i)=>tx.lineTo(TX(f),TY(Math.max(0,S.gap[i]))));tx.lineTo(TX(45),TY(0));tx.fillStyle=rgba(PC[0],.35);tx.fill();tx.beginPath();tx.moveTo(TX(1),TY(0));S.F.forEach((f,i)=>tx.lineTo(TX(f),TY(Math.min(0,S.gap[i]))));tx.lineTo(TX(45),TY(0));tx.fillStyle=rgba(PC[1],.35);tx.fill();
+  tx.fillStyle=rgba(PC[0],1);tx.textAlign='left';tx.fillText('stronger with eyes closed ↑',44,14);tx.fillStyle=rgba(PC[1],1);tx.fillText('stronger with eyes open ↓',44,h-6);tx.fillStyle='#979b91';tx.textAlign='right';tx.fillText('the gap between the two curves',w-18,14);
+  tx.strokeStyle='#e9ebe6';tx.beginPath();tx.moveTo(TX(q.f),4);tx.lineTo(TX(q.f),h-4);tx.stroke();
+  const nm=v=>q.V[v].nt?nname(q.V[v].nt.m):'–';$('#hud').innerHTML=`<span><b>${q.f.toFixed(1)}</b>cycles a second</span><span><b style="color:${rgba(PC[0],1)}">${nm(0)}</b>clarinet 1</span><span><b style="color:${rgba(PC[1],1)}">${nm(1)}</b>clarinet 2</span>`;
+  $('#phase').innerHTML=`${BANDS[q.b][0]}<small>${S.K.chrom?'chromatic':S.K.ch[q.b][0]} · ${q.iv==null?(q.V[0].nt||q.V[1].nt?'one clarinet alone':'between notes'):q.iv===0?'both on the same note':'a '+IVN[q.iv%12]+(q.iv>12?' and an octave':q.iv===12?' (an octave)':'')+' apart'}</small>`};
+const bar=(v,max,c)=>`<span style="display:inline-block;width:44px;height:6px;background:#1a1d19;border-radius:3px;vertical-align:middle;margin-right:8px;overflow:hidden"><i style="display:block;height:100%;width:${cl(v/max,0,1)*100}%;background:${c||'var(--glow)'}"></i></span>`;
+const card=q=>{const r=S.r,pa=r.g==='pa',dl=x=>`<dl>${x.map(y=>`<dt>${y[0]}</dt><dd>${y[1]}</dd>`).join('')}</dl>`,D1=[];
+  if(pa){D1.push(['Pain now (their rating)',`${bar(r.cur,10,'var(--ember)')}${r.cur} of 10`]);D1.push(['Kind of pain',DXN[r.dx]||r.dx])}else D1.push(['Pain rating','none: healthy control']);
+  D1.push(['Alpha peak',`${(r.paf!=null?r.paf:r.cog).toFixed(2)} a second`]);D1.push(['Scale of the piece',S.K.n]);
+  const pl=v=>{const s=q.V[v],n=s.nt,span=S.hi-S.lo;return[['Strength here',`${bar(s.val-S.lo,span,rgba(PC[v],1))}${s.val.toFixed(2)}`],['Bump above the dips',`${bar(s.hold,1,rgba(PC[v],1))}${Math.round(s.hold*100)}%`],['Playing',n?`${nname(n.m)} · ${s.ph}${n.kind==='slur'&&s.ph==='sustained'?', slurred':''}`:s.ph==='breath'?'a breath':'silent'],['Level',`${bar(s.vol,1.2)}${Math.round(s.vol*100)}%`],
+    ['Attack',`${Math.round(S.att*1000)} ms`],['Decay',s.e?`${Math.round(s.e.la.dec*1000)} ms`:'–'],['Release',`${S.rel[v].toFixed(2)} s`]]};
+  $('#who').innerHTML=`<p class="lbl" style="margin:0">Their data</p>${dl(D1)}<p class="lbl" style="margin:12px 0 0;color:${rgba(PC[0],1)}">Clarinet 1 · eyes closed</p>${dl(pl(0))}<p class="lbl" style="margin:12px 0 0;color:${rgba(PC[1],1)}">Clarinet 2 · eyes open</p>${dl(pl(1))}`};
+const chips=()=>{$('#vChips').innerHTML=PN.map((n,i)=>`<button class="tg" data-v="${i}" aria-pressed="${ON[i]}" style="${ON[i]?'border-color:'+rgba(PC[i],1):''}">${n}</button>`).join('')};
+const tables=()=>{const c=S.cnt,N=S.notes,ms=N.map(n=>n.m);
+  $('#tWho').innerHTML=[['Clarinet 1','Eyes closed','Every reading: 1, 1.5, 2, 2.5 …'],['Clarinet 2','Eyes open','Every reading: 1, 1.5, 2, 2.5 …']].map((x,i)=>`<tr><td style="color:${rgba(PC[i],1)}">${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td class="num">${S.by[i].filter(e=>e.kind==='att').length} struck · ${S.by[i].filter(e=>e.kind==='slur').length} slurred</td></tr>`).join('');
+  $('#tRange').innerHTML=`<tr><td>Strongest point on the chart</td><td class="num">${nname(quant(HIM,S.K.sc))}</td></tr><tr><td>Weakest point on the chart</td><td class="num">${nname(quant(LOM,S.K.sc))}</td></tr><tr><td>Notes actually played, lowest to highest</td><td class="num">${nname(Math.min(...ms))} to ${nname(Math.max(...ms))}</td></tr><tr><td>Length of the piece</td><td class="num">${Math.round(S.total)} s</td></tr>`;
+  const why=S.pain>=4?`This person rated their pain ${S.pain} of 10. A rating of 4 or more gives the minor colour: G Dorian, a minor scale with no pull to resolve, so a held note can simply hang.`:(S.r.g==='pa'?`This person rated their pain ${S.pain} of 10. A rating under 4 gives the bright colour: B♭ major pentatonic, five notes with no semitones. A rating of 4 or more would give G Dorian.`:'A healthy control has no pain rating, so the piece takes the bright colour: B♭ major pentatonic, five notes with no semitones. A rating of 4 or more would give G Dorian.');
+  $('#keyP').textContent=S.K.chrom?`Chromatic: every semitone of the clarinet is in use, ${S.used} different notes here, and no chord pulls on the line. This follows the curves most closely, and it lets the two players clash wherever the curves sit a semitone apart. The pain rating changes nothing in this version; the other scale would be ${S.K.base}.`:why+` The piece uses ${S.used} different notes.`;
+  $('#harmNote').innerHTML=(S.K.chrom?'No chords in this version: each reading goes to the nearest semitone.':'Each band has a chord that acts as gravity. A note that is held, with the reading before and after within about half a semitone, settles on a chord note. A note that is moving uses the whole scale.')+' <span class="ev d">Design</span>';
+  $('#tHarm').innerHTML=BANDS.map((b,k)=>`<tr><td>${b[0]}</td><td>${b[1]} to ${Math.floor(b[2])}</td><td>${S.K.chrom?'none':S.K.ch[k][0]}</td></tr>`).join('');
+  const tr3=x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="num">${x[2]}</td></tr>`;
+  $('#tSpace').innerHTML=[['The top of a peak in the curve','Tongued and accented, harder for a taller peak',c.acc],['No bump, or a bump under half height: background rather than a rhythm','Staccato: every reading is tongued and cut short. With no bump the note lasts 30% of the reading; it lengthens to 90% as the bump reaches half height. A faint thread of tone joins one note to the next',c.stac],['Inside a bump, the reading stays on the same note','Held: nothing is struck again',c.tie],['Inside a bump, the curve moves to a nearby note','Slurred: the clarinet glides there with no new attack',c.slur],
+    ['The first note, a leap of more than a third, inside a bump','Tongued, without an accent',c.att]].map(tr3).join('');
+  const A=S.notes.filter(e=>e.kind==='att'),decs=A.map(n=>n.dec*1000),f0=x=>Math.round(x),hm=[0,1].map(v=>{let j=0;S.hold[v].forEach((h,i)=>{if(h>S.hold[v][j])j=i});return j});
+  $('#tArt').innerHTML=[['Attack','How fast the brain answers a pain pulse at this rating (the N2 latency, '+f0(S.n2)+' ms): faster is sharper',f0(S.att*1000)+' ms'],['Decay','How much of the curve\'s height carries over to its next reading',f0(Math.min(...decs))+' to '+f0(Math.max(...decs))+' ms'],['Sustain point','No sound persona for these patients, so the neutral level','35%'],
+    ['Air','Between short notes the line drops to a thread, 15% of full. Where the curve rises in a bump above the line joining the dips on either side, which is where a real rhythm lives, the air rises with it and reaches full at half height.','up to '+Math.round(S.hold[0][hm[0]]*100)+'% and '+Math.round(S.hold[1][hm[1]]*100)+'%'],
+    ['Release · clarinet 1','Alpha\'s share of the eyes-closed curve ('+Math.round(S.r.ash[0]*100)+'%): more alpha, a longer fade at the end',S.rel[0].toFixed(2)+' s'],['Release · clarinet 2','Alpha\'s share of the eyes-open curve ('+Math.round(S.r.ash[1]*100)+'%)',S.rel[1].toFixed(2)+' s']].map(tr3).join('');
+  const sus=[0,1].map(v=>Math.round(S.rib[v].filter(p=>p.a>=.05).length/S.rib[v].length*100)),lens=[];
+  $('#vibNote').innerHTML=`There is no breathing in this version: the players never stop for air and the tone never tires. Clarinet 1 is sounding for ${sus[0]}% of the piece and clarinet 2 for ${sus[1]}%. Attack and decay shape the start of every tongued note. <span class="ev m">Measured</span> <span class="ev d">Design</span>`;
+  $('#tMeet').innerHTML=`<tr><td>Times the two curves cross</td><td class="num">${S.cross}</td></tr><tr><td>Widest gap</td><td class="num">at ${S.F[S.wi]} cycles a second · ${BANDS[bandOf(S.F[S.wi])][0].toLowerCase()}</td></tr><tr><td>Who is stronger there</td><td class="num">eyes ${S.gap[S.wi]>0?'closed':'open'}</td></tr>`};
+const pick=i=>{CUR=i;S=build(DUO.players[i]);VX.forEach(X=>{if(X)X.lastK=-2});tables()};
+let ferr='',tick=0,Q=null;const frame=t=>{try{const dt=Math.min(.1,(t-last)/1000);last=t;if(playing){clock+=dt;if(clock>=S.total)clock=0}Q=now(clock);if(AC&&CL&&VX[0]){if(sound)play(Q);else VX.forEach(X=>{X.vca.gain.setTargetAtTime(0,AC.currentTime,.03);X.ng.gain.setTargetAtTime(0,AC.currentTime,.03)})}draw(Q);if(++tick%5===0)card(Q)}catch(e){if(ferr!==e.message){ferr=e.message;console.error(e)}}requestAnimationFrame(frame)};
+fetch('duo.json').then(r=>r.json()).then(d=>{DUO=d;const P=d.players,lab=p=>p.g==='pa'?`Patient ${p.n} · ${DXN[p.dx]||p.dx} · pain ${p.cur} of 10`:`Control ${p.n} · no pain`;
+  $('#lis').innerHTML='<optgroup label="Patients">'+P.map((p,i)=>p.g==='pa'?`<option value="${i}">${lab(p)}</option>`:'').join('')+'</optgroup><optgroup label="Healthy controls">'+P.map((p,i)=>p.g==='hc'?`<option value="${i}">${lab(p)}</option>`:'').join('')+'</optgroup>';
+  const def=Math.max(0,P.findIndex(p=>p.g==='pa'&&p.n===28));$('#lis').value=def;pick(def);chips();resize();ui();
+  $('#lis').onchange=e=>{pick(+e.target.value);clock=0};$('#scl').onchange=e=>{MODE=e.target.value;pick(CUR)};$('#sndBtn').onclick=()=>{if(sound){sound=false;ui()}else startSound()};$('#sndGate').onclick=startSound;$('#vol').oninput=setVol;$('#hall').oninput=setVol;
+  $('#playBtn').onclick=()=>{playing=!playing;ui()};$('#restart').onclick=()=>{clock=0;playing=true;ui()};$('#vChips').onclick=e=>{const b=e.target.closest('.tg');if(b){ON[+b.dataset.v]=!ON[+b.dataset.v];chips()}};
+  tr.addEventListener('click',e=>{const r=tr.getBoundingClientRect();clock=cl((e.clientX-r.left-40)/(r.width-56),0,.999)*(S.total-TAIL)});
+  window.addEventListener('resize',resize);last=performance.now();requestAnimationFrame(frame);
+  window.__pw4={get S(){return S},get AC(){return AC},get MGN(){return MGN},get CL(){return CL},get Q(){return Q},get clock(){return clock},set clock(v){clock=v},set playing(v){playing=v},build,set mode(v){MODE=v;pick(CUR)},get DUO(){return DUO}};
+}).catch(e=>{$('#phase').textContent='Data failed to load: '+e.message;console.error(e)});
+}
+</script>
+</body>
+</html>

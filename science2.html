@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark only">
+<title>Painwaves — Science board 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: a calm night-time lab notebook from a producer: precise, honest about evidence, never clinical-cold.
+   IDEA: an oscilloscope monograph — every chapter is a trace that moves from silence, through pain, back to silence.
+   PICTURE: a full-width trace built from the real Cz waveform: alpha ripple, pain pulses, relief decay.
+   COLOUR and TYPE: the Primordial Soup night spread — #0b0d0b ground, ink #e9ebe6, sage glow #b8c7b0, ember for pain. Instrument Serif + DM Sans.
+   LAYOUT: masthead, hero trace, sticky contents, four chapters (brain, words, relief, sound), the plan, method notes. */
+:root{color-scheme:dark only;--bg:#0b0d0b;--paper:#121412;--card:#161915;--ink:#e9ebe6;--soft:#b9bcb3;--muted:#979b91;--rule:#2a2e29;--glow:#b8c7b0;--ember:#e07a4f;
+ --c0:#3987e5;--c1:#d95926;--c2:#199e70;--c3:#c98500;--serif:'Instrument Serif',Georgia,serif}
+:root,:root[data-theme]{color-scheme:dark only}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:64px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}
+button{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.shell{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
+.masthead{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline;padding:26px 0 18px}
+.name{font:40px/1 var(--serif);letter-spacing:-1px;text-decoration:none}.name span{color:var(--glow)}
+.descriptor{font-size:13px;color:var(--muted);max-width:36ch}
+.boards{margin-left:auto;display:flex;gap:6px;font-size:14px}.boards a{text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:999px;color:var(--soft);min-height:44px;display:inline-flex;align-items:center}.boards a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{padding:28px 0 8px}
+.eyebrow{font-size:13px;color:var(--glow)}
+h1{font:clamp(48px,7vw,104px)/.96 var(--serif);letter-spacing:-.03em;margin:16px 0 22px;text-wrap:balance;max-width:14ch}
+h1 em,h2 em{color:var(--glow)}
+.dek{font-size:clamp(17px,1.7vw,21px);font-weight:300;color:var(--soft);max-width:44em}
+.trace{position:relative;height:clamp(200px,26vw,320px);margin:34px 0 0;border-block:1px solid var(--rule)}
+.trace svg{position:absolute;inset:0;width:100%;height:100%}
+.stagekeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.stagekeys div{padding:14px 20px 16px 0}.stagekeys div+div{padding-left:20px;border-left:1px solid var(--rule)}
+.stagekeys b{font:26px/1.1 var(--serif);font-weight:400;display:block}.stagekeys span{font-size:14px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:26px 0 0}
+.kpis div{padding:4px 20px 0 0}.kpis div+div{padding-left:20px;border-left:1px solid var(--rule)}
+.kpis strong{font:clamp(34px,4vw,52px)/1 var(--serif);font-weight:400;display:block}.kpis span{font-size:14px;color:var(--muted)}
+.contents{position:sticky;top:0;z-index:5;background:rgba(11,13,11,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-block:1px solid var(--rule);margin-top:40px}
+.contents .shell{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;padding-block:12px;font-size:14px;color:var(--muted)}
+.contents a{flex:none;text-decoration:none;padding:6px 0;white-space:nowrap}.contents a:hover{color:var(--ink)}
+.chapter{padding:64px 0 24px;border-bottom:1px solid var(--rule)}
+h2{font:clamp(36px,4.6vw,60px)/1.04 var(--serif);letter-spacing:-.02em;margin:10px 0 18px;text-wrap:balance;max-width:20ch}
+h3{font:26px/1.15 var(--serif);font-weight:400;margin-bottom:8px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw;align-items:start}
+.copy{font-size:17px;line-height:1.75;font-weight:300;color:var(--soft);max-width:68ch}.copy p+p{margin-top:14px}.copy strong{color:var(--ink);font-weight:500}
+.panel{margin-top:40px}
+.panel header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.panel header p{font-size:14px;color:var(--muted);max-width:62ch}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.short{min-height:240px}.fig.tall{min-height:420px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.ramp{display:inline-block;width:120px;height:8px;border-radius:4px;vertical-align:middle;margin:0 8px}
+.profiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:28px;background:var(--rule)}
+.profiles article{background:var(--bg);padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px}
+.profiles .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.profiles .n{font-size:13px;color:var(--muted)}
+.profiles p{font-size:15px;color:var(--soft);line-height:1.6}
+.profiles dl{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:13px;margin:0;color:var(--muted)}.profiles dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.spark{height:56px;position:relative}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.sound{font-size:14px;color:var(--glow);border-top:1px solid var(--rule);padding-top:10px;margin-top:auto}
+.signals{margin-top:36px;border-top:1px solid var(--ink)}
+.signals li{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) minmax(0,1fr);gap:20px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.signals ol{list-style:none;margin:0;padding:0}.signals strong{font:22px/1.2 var(--serif);font-weight:400}.signals span{color:var(--soft);font-size:15px}.signals em{font-style:normal;color:var(--glow);font-size:15px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:14px;cursor:default;padding:3px 0}
+.bar .track{height:10px;background:#1a1d19;border-radius:0 4px 4px 0;position:relative}
+.bar .fill{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0}
+.bar b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.bar .lab{color:var(--soft)}
+.group{font-size:13px;color:var(--glow);margin:14px 0 4px}
+.heat{display:grid;gap:2px;font-size:13px}
+.heat div{padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.heat .h{color:var(--muted);text-align:left;padding-left:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--soft);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--rule)}
+.quotes blockquote{margin:0;background:var(--bg);padding:20px 22px;font:21px/1.3 var(--serif);color:var(--ink)}
+.banner{border:1px solid var(--ember);color:var(--ink);padding:16px 20px;margin-top:28px;font-size:15px;line-height:1.6;max-width:80ch}
+.banner b{color:var(--ember);font-weight:500}
+.trials{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;background:var(--rule);margin-top:30px}
+.trials article{background:var(--bg);padding:22px}.trials h3{margin-bottom:4px}.trials p{font-size:14px;color:var(--soft)}.trials a{color:var(--glow)}
+.trials dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:12px 0 0}.trials dt{color:var(--muted)}.trials dd{margin:0;color:var(--ink)}
+@media(max-width:700px){.trials{grid-template-columns:minmax(0,1fr)}}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:26px 0 8px}
+.controls label{font-size:13px;color:var(--muted);display:grid;gap:6px}
+.controls output{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--glow);height:28px}
+select{font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+.play{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+.btn{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--glow);background:none;color:var(--ink);cursor:pointer;font-size:15px}
+.btn[aria-pressed=true]{background:var(--glow);color:var(--bg)}
+.small{font-size:13px;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:clamp(20px,2.2vw,28px)/1.2 var(--serif);margin-top:24px}
+.chain i{font-style:normal;color:var(--glow);font-family:'DM Sans';font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:24px}
+th{font-weight:400;color:var(--muted);text-align:left;font-size:13px;padding:10px 12px 10px 0;border-bottom:1px solid var(--ink)}
+td{padding:14px 12px 14px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--soft)}
+td:first-child{color:var(--ink)}
+.ev{white-space:nowrap;font-size:13px}.ev.d{color:var(--glow)}.ev.l{color:#d8b36a}.ev.c{color:var(--muted)}
+.plan{margin-top:30px;border-top:1px solid var(--ink)}
+.plan ol>li{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.plan ol{list-style:none;margin:0;padding:0}.plan time{color:var(--muted);font-size:14px;white-space:nowrap}.plan strong{font:26px/1.1 var(--serif);font-weight:400}.plan span{color:var(--soft);font-weight:300}
+.plan ul{margin:8px 0 0;padding-left:18px;color:var(--soft);font-weight:300}.plan ul li{margin:3px 0}
+.open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--rule);margin-top:30px}
+.open div{background:var(--bg);padding:22px}.open p{color:var(--soft);font-size:15px}
+.tip{position:fixed;z-index:20;pointer-events:none;background:#1c201b;border:1px solid var(--rule);padding:8px 12px;font-size:13px;line-height:1.45;color:var(--ink);max-width:280px;opacity:0;transition:opacity .12s;border-radius:4px}
+details{margin-top:20px;color:var(--soft);font-size:15px}summary{cursor:pointer;color:var(--ink);min-height:44px;display:flex;align-items:center}
+footer{padding:28px 0 48px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.split,.grid2{grid-template-columns:minmax(0,1fr)}.profiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quotes,.open{grid-template-columns:minmax(0,1fr)}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.signals li,.plan ol>li{grid-template-columns:minmax(0,1fr);gap:6px}.contents{position:static}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:18px}.kpis div:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:600px){.profiles,.controls{grid-template-columns:minmax(0,1fr)}.stagekeys{grid-template-columns:minmax(0,1fr)}.stagekeys div+div{border-left:0;padding-left:0;border-top:1px solid var(--rule)}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}.boards{margin-left:0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.srcwrap{overflow-x:auto;margin-top:8px}
+.srctbl{min-width:760px}
+.srctbl td{font-size:15px;line-height:1.55}
+.srctbl td:first-child{width:24%}.srctbl td:nth-child(3){width:13%;white-space:nowrap}.srctbl td:last-child{width:26%}
+.srctbl td strong{display:block;color:var(--ink);font-weight:500}
+.srctbl td span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.srctbl td a{display:inline-block;margin-top:6px;font-size:13px;color:var(--glow);overflow-wrap:anywhere}
+.srctbl .num{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media(max-width:700px){.srctbl{min-width:0}.srctbl thead{display:none}.srctbl,.srctbl tbody,.srctbl tr,.srctbl td{display:block;width:auto!important}
+.srctbl tr{padding:18px 0;border-bottom:1px solid var(--rule)}.srctbl td{border:0;padding:4px 0}.srctbl td:nth-child(3){white-space:normal}
+.srctbl td:nth-child(2)::before,.srctbl td:nth-child(3)::before,.srctbl td:nth-child(4)::before{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+.srctbl td:nth-child(2)::before{content:'What it contains'}.srctbl td:nth-child(3)::before{content:'Size'}.srctbl td:nth-child(4)::before{content:'Used for'}
+}
+
+.boards{flex-wrap:wrap}
+.lanes{position:relative;margin:34px 0 0;border-block:1px solid var(--rule);padding:14px 0 10px}
+.lanes svg{display:block;width:100%;height:auto}
+.pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 0;font-size:14px;color:var(--muted)}
+.pick select{min-width:0;max-width:100%}
+.fig2{margin-top:10px}.fig2 svg{display:block;width:100%;height:auto;overflow:visible}
+.fig2 text{font-family:'DM Sans',system-ui,sans-serif}
+.cap{font-size:13px;color:var(--muted);margin-top:8px;max-width:78ch;line-height:1.5}
+.tosound{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--rule);margin-top:34px}
+.tosound.one{grid-template-columns:minmax(0,1fr)}
+.tosound article{background:var(--bg);padding:20px 22px;display:grid;gap:8px;align-content:start}
+.tosound .k{font-size:12px;color:var(--glow)}
+.tosound h3{margin:0}
+.tosound p{font-size:15px;color:var(--soft);line-height:1.55}
+.tosound .map{font-size:14px;color:var(--ink);border-top:1px solid var(--rule);padding-top:10px}
+.tosound .map b{color:var(--glow);font-weight:400}
+.tosound a{color:var(--glow);font-size:14px}
+.evm,.evd,.evc{font-size:12px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.evm{border-color:var(--glow);color:var(--glow)}.evd{border-color:#d8b36a;color:#d8b36a}.evc{color:var(--muted)}
+.finding{font:clamp(22px,2.4vw,30px)/1.25 var(--serif);color:var(--ink);margin-top:26px;max-width:36ch}
+.finding small{display:block;font:14px/1.5 'DM Sans',system-ui,sans-serif;color:var(--muted);margin-top:8px;max-width:60ch}
+.itemgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;margin-top:10px}
+.maptbl td:nth-child(1){width:17%}.maptbl td:nth-child(5){width:13%}
+@media(max-width:900px){.tosound,.itemgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#lanes,#spec,#aenv,#emg{overflow-x:auto}#lanes svg,#spec svg,#aenv svg,#emg svg{min-width:760px}}
+@media(max-width:700px){.maptbl thead{display:none}.maptbl,.maptbl tbody,.maptbl tr,.maptbl td{display:block;width:auto!important}.maptbl tr{padding:14px 0;border-bottom:1px solid var(--rule)}.maptbl td{border:0;padding:3px 0}}
+
+.boards{flex-wrap:wrap}.boards a.g2{margin-left:18px}@media(max-width:700px){.boards a.g2{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <a class="name" href="#top" id="top">Painwaves<span>.</span></a>
+    <p class="descriptor">Translating pain and relief into sound, from measured data. Producer's R&amp;D desk.</p>
+    <nav class="boards" aria-label="Boards"><a href="index.html">Science 1</a><a href="science2.html" aria-current="page">Science 2</a><a href="creative.html" class="g2">Creative 1</a><a href="creative2.html">Creative 2</a><a href="creative3.html">Creative 3</a><a href="creative4.html">Creative 4</a><a href="creative5.html">Creative 5</a><a href="creative6.html">Creative 6</a><a href="creative9.html">Creative 9</a></nav>
+  </header>
+  <section class="hero">
+    <p class="eyebrow">Science board 2.0 · three more datasets · 2 December 2026</p>
+    <h1>Nine new layers, <em>each with a source.</em></h1>
+    <p class="dek">Board 1 built the sound from brief laser pain in healthy volunteers, a survey of pain described as noise, and two drug trials. Board 2.0 adds people who live with chronic pain: their resting brain rhythms, their jaw and neck muscles, and the words they tick on pain questionnaires. Each signal below becomes one layer on the <a href="creative2.html" style="color:var(--glow)">Creative 2.0 board</a>.</p>
+    <div class="lanes"><div id="lanes" aria-label="Nine layer lanes across the piece: silence, pain onset and twelve hours of relief"></div></div>
+    <div class="pick"><label for="lis">Listener</label><select id="lis" aria-label="Listener"></select><label for="chr">Pain character</label><select id="chr" aria-label="Pain character"></select></div>
+    <p class="cap">Each lane is one layer's level across the piece for the listener and pain character chosen here. The pain curve is the dental-trial combination arm fitted on board 1; the silence and onset before the dose are schematic. Phrasing and body tension follow 100 seconds of that person's real recording, repeated.</p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+</div>
+
+<nav class="contents" aria-label="Contents"><div class="shell">
+  <a href="#dials">1 · Two more dials</a><a href="#silence">2 · A personal silence</a><a href="#colour">3 · Background colour</a><a href="#move">4 · Movement</a><a href="#body">5 · Body tension</a><a href="#character">6 · Pain character</a><a href="#map">7 · Layer map</a><a href="#limits">Limits</a><a href="#sources">Data sources</a><a href="creative2.html">Creative 2.0 →</a>
+</div></nav>
+
+<div class="shell">
+<section class="chapter" id="dials">
+  <p class="eyebrow">1 · Munich clinical scores · <span id="n1"></span></p>
+  <div class="split">
+    <h2>How strong it is and how awful it is are <em>separate dials.</em></h2>
+    <div class="copy"><p>The Munich patients rated how strong their pain was right now, and separately filled in the McGill questionnaire. McGill splits pain words into two groups: <strong>sensory</strong> words (throbbing, stabbing, aching) and <strong>affective</strong> words (tiring, sickening, fearful, punishing).</p><p id="dialText"></p></div>
+  </div>
+  <div class="panel grid2">
+    <div><header><h3>Pain strength vs affective score</h3></header><div class="fig2" id="scA"></div></div>
+    <div><header><h3>Pain strength vs sensory score</h3></header><div class="fig2" id="scS"></div></div>
+  </div>
+  <p class="cap" id="capDials"></p>
+  <div class="tosound">
+    <article><span class="k">Layer 7 · Munich · McGill affective score</span><h3>Unpleasantness</h3><p>Board 1 ties dissonance to pain strength alone. This layer lets a person with a high affective score sound more detuned and resonant at the same strength, and a person with a low score sound cleaner.</p><p class="map"><b>Affective score, 0–12</b> → detune and partial stretch × 0.6 to 1.5, filter resonance up</p><a href="creative2.html#solo-unp">Hear it alone on Creative 2.0 →</a></article>
+    <article><span class="k">Layer 8 · Munich · McGill sensory score</span><h3>Texture</h3><p>The sensory score says how much physical quality the pain has. It sets how busy the voices are: more re-attacks, more wobble, more drift.</p><p class="map"><b>Sensory score, 0–33</b> → attack rate, wobble and drift × 0.6 to 1.8</p><a href="creative2.html#solo-tex">Hear it alone on Creative 2.0 →</a></article>
+  </div>
+</section>
+
+<section class="chapter" id="silence">
+  <p class="eyebrow">2 · Munich EEG · eyes closed and eyes open · <span id="n2"></span></p>
+  <div class="split">
+    <h2>Everyone's silence has its <em>own pitch and depth.</em></h2>
+    <div class="copy"><p>With eyes closed, the back of the brain produces a steady rhythm near 10 cycles a second, called alpha. Board 1 uses a fixed 10 Hz for the silence tremolo. In these recordings each person's rhythm sits at its own frequency, and grows by a different amount when the eyes close.</p><p id="silText"></p></div>
+  </div>
+  <div class="panel"><header><h3 id="spTitle">This listener's spectrum</h3><p>Power at the back of the head by frequency. The peak is the alpha rhythm.</p></header><div class="fig2" id="spec"></div></div>
+  <div class="panel grid2">
+    <div><header><h3>Alpha peak frequency</h3></header><div class="fig2" id="stPaf"></div></div>
+    <div><header><h3>Alpha gain when the eyes close</h3></header><div class="fig2" id="stReact"></div></div>
+  </div>
+  <p class="cap" id="capSil"></p>
+  <div class="tosound">
+    <article><span class="k">Layer 1 · Munich EEG · eyes closed</span><h3>Root pitch and pulse</h3><p>The listener's own alpha frequency retunes the whole chord and sets the speed of the tremolo you hear in silence.</p><p class="map"><b>Alpha peak, Hz</b> → fundamental × (peak ÷ 10), tremolo at the same ratio</p><a href="creative2.html#solo-root">Hear it on Creative 2.0 →</a></article>
+    <article><span class="k">Layer 2 · Munich EEG · eyes closed vs open</span><h3>Silence depth</h3><p>A person whose alpha grows a lot when the eyes close gets a deeper, more pulsing silence chord. A person with little change gets a flatter one.</p><p class="map"><b>Alpha gain, closed ÷ open</b> → tremolo depth × 0.4 to 2, silence chord level × 0.75 to 1.25</p><a href="creative2.html#solo-sil">Hear it on Creative 2.0 →</a></article>
+  </div>
+</section>
+
+<section class="chapter" id="colour">
+  <p class="eyebrow">3 · Munich EEG · the non-rhythmic background</p>
+  <div class="split">
+    <h2>Under the rhythms, the background has <em>a colour.</em></h2>
+    <div class="copy"><p>Take the rhythms away and brain activity still has a broad background, stronger at slow frequencies and weaker at fast ones. How steeply it falls is a single number per person. A steep slope is like dark, rumbling noise; a flat one is like bright hiss.</p><p id="colText"></p></div>
+  </div>
+  <div class="panel"><header><h3>Background slope</h3></header><div class="fig2" id="stExp" style="max-width:640px"></div></div>
+  <p class="cap" id="capCol"></p>
+  <div class="tosound one">
+    <article><span class="k">Layer 3 · Munich EEG · background slope</span><h3>Noise colour</h3><p>A noise bed sits under the voices and rises with pain. Its brightness comes from the listener's slope. It is a personal timbre, not a pain reading.</p><p class="map"><b>Slope</b> → noise bed tilt, from bright (flattest in this set) to dark (steepest). Level follows pain.</p><a href="creative2.html#solo-col">Hear it alone on Creative 2.0 →</a></article>
+  </div>
+</section>
+
+<section class="chapter" id="move">
+  <p class="eyebrow">4 · Munich EEG · five continuous minutes</p>
+  <div class="split">
+    <h2>The rhythm is not steady. <em>It arrives in bursts.</em></h2>
+    <div class="copy"><p>Board 1 treats alpha as a constant ripple. In a real recording it swells and fades every few seconds. That movement is a ready-made phrase for the sound.</p><p id="movText"></p></div>
+  </div>
+  <div class="panel"><header><h3 id="envTitle">This listener's alpha, 100 seconds</h3><p>Strength of the alpha rhythm over time, as a multiple of its own median. The dashed line is the burst threshold.</p></header><div class="fig2" id="aenv"></div></div>
+  <div class="panel grid2">
+    <div><header><h3>Alpha bursts per minute</h3></header><div class="fig2" id="stBurst"></div></div>
+    <div><header><h3>Beta unsteadiness, second to second</h3></header><div class="fig2" id="stFl"></div></div>
+  </div>
+  <p class="cap" id="capMov"></p>
+  <div class="tosound">
+    <article><span class="k">Layer 4 · Munich EEG · alpha envelope</span><h3>Phrasing</h3><p>The trace above is played back as a slow swell on every voice. It is strongest in silence, where alpha leads the mix.</p><p class="map"><b>Alpha envelope, 4 values a second</b> → loudness of every voice, about × 0.65 to 1.8</p><a href="creative2.html#solo-phr">Hear it on Creative 2.0 →</a></article>
+    <article><span class="k">Layer 5 · Munich EEG · beta envelope</span><h3>Flutter</h3><p>The faster beta rhythm (13–30 Hz) changes strength from second to second. A more unsteady listener gets a deeper, uneven flutter when pain is present.</p><p class="map"><b>Second-to-second beta unsteadiness</b> → flutter depth, scaled by pain</p><a href="creative2.html#solo-flu">Hear it on Creative 2.0 →</a></article>
+  </div>
+</section>
+
+<section class="chapter" id="body">
+  <p class="eyebrow">5 · Munich EMG · jaw and neck · <span id="n5"></span></p>
+  <div class="split">
+    <h2>Two electrodes were listening to <em>the muscles.</em></h2>
+    <div class="copy"><p>Alongside the brain channels, the back-pain and mixed-pain sub-studies recorded two muscle channels; in the recordings we analysed, the fibromyalgia sub-study has none. They are labelled "Ma" and "Ne", which we read as the jaw (masseter) and the neck. They show how much those muscles are working at rest, and when they tighten.</p><p id="bodyText"></p></div>
+  </div>
+  <div class="panel"><header><h3 id="emgTitle">This listener's muscles, 100 seconds</h3><p>Muscle activity over time, as a multiple of its own median.</p></header><div class="fig2" id="emg"></div></div>
+  <div class="panel grid2">
+    <div><header><h3>Jaw muscle level at rest</h3></header><div class="fig2" id="stJaw"></div></div>
+    <div><header><h3>Neck muscle level at rest</h3></header><div class="fig2" id="stNeck"></div></div>
+  </div>
+  <p class="cap" id="capBody"></p>
+  <div class="tosound one">
+    <article><span class="k">Layer 6 · Munich EMG · jaw and neck</span><h3>Body tension</h3><p>Two low, distorted bands follow the two muscle traces: jaw to the right around 150 Hz, neck to the left around 60 Hz. It is labelled as body, never as brain. The level scales with pain by design; the recordings themselves were made at rest.</p><p class="map"><b>Muscle envelope × the person's resting level</b> → level of two gritty low bands</p><a href="creative2.html#solo-grit">Hear it alone on Creative 2.0 →</a></article>
+  </div>
+</section>
+
+<section class="chapter" id="character">
+  <p class="eyebrow">6 · Neuropathic-pain questionnaires · <span id="n6"></span></p>
+  <div class="split">
+    <h2>Pain has a character, and people can <em>tick the boxes.</em></h2>
+    <div class="copy"><p>The third dataset shares each person's answers to the painDETECT questionnaire. It asks how strongly they feel seven sensations, from "never" to "very strongly", and which of four pictures matches how their pain behaves over time.</p><p id="chrText"></p></div>
+  </div>
+  <div class="itemgrid">
+    <div class="panel"><header><h3>Seven sensations</h3><p>Average answer, 0 (never) to 5 (very strongly). Outline: the pain character chosen above.</p></header><div class="fig2" id="items"></div></div>
+    <div class="panel"><header><h3>How the pain behaves</h3><p>Number of people choosing each picture</p></header><div class="fig2" id="course"></div></div>
+  </div>
+  <p class="cap" id="capChr"></p>
+  <div class="scroll"><table class="maptbl"><thead><tr><th>Sensation</th><th>Becomes</th><th>How</th></tr></thead><tbody>
+    <tr><td>Burning</td><td>High hiss</td><td>Noise band around 6.4 kHz; level follows the answer</td></tr>
+    <tr><td>Tingling or prickling</td><td>Sparse high ticks</td><td>5 ms grains between 5 and 10 kHz; rate follows the answer</td></tr>
+    <tr><td>Electric-shock attacks</td><td>Zaps</td><td>Short falling buzzes; how often follows the answer and the pain pattern</td></tr>
+    <tr><td>Pressure-triggered pain</td><td>Low beat</td><td>Two tones at 49 and 52.6 Hz beating against each other</td></tr>
+    <tr><td>Numbness</td><td>Muffling</td><td>Lowers the main filter cutoff by up to half</td></tr>
+    <tr><td>Pain pattern</td><td>Timing gate</td><td>Constant patterns hold the sounds; attack patterns let them through in bursts about every 9 seconds</td></tr>
+    <tr><td>Light-touch and heat or cold pain</td><td>Not mapped yet</td><td>These describe triggers, not a quality of the ongoing pain</td></tr>
+  </tbody></table></div>
+  <div class="tosound one">
+    <article><span class="k">Layer 9 · Neuropathic set · painDETECT</span><h3>Pain character</h3><p>Five small sounds, each switched by one questionnaire answer and timed by the pain pattern. All of them scale with pain, so they fade with relief.</p><a href="creative2.html#solo-chr">Hear it alone on Creative 2.0 →</a></article>
+  </div>
+</section>
+
+<section class="chapter" id="map">
+  <p class="eyebrow">7 · Layer map</p>
+  <h2>Every new layer <em>names its source.</em></h2>
+  <div class="scroll"><table class="maptbl"><thead><tr><th>Layer</th><th>Measured signal</th><th>From</th><th>Sound parameter it moves</th><th>Status</th></tr></thead><tbody id="mapRows"></tbody></table></div>
+  <p class="cap">Measured: the number is computed from a recording or questionnaire. Design: how the number moves the sound is our choice. No layer here is a validated measure of pain; reported pain and the trial relief curve still drive the piece.</p>
+</section>
+
+<section class="chapter" id="limits">
+  <p class="eyebrow">Limits</p>
+  <h2>What these datasets <em>cannot</em> give us.</h2>
+  <div class="open">
+    <div><h3>No relief</h3><p>Every recording is one visit. Nobody was measured before and after a pain reliever, so no layer here is a relief signal. Relief still comes from the two trials on board 1.</p></div>
+    <div><h3>No heartbeat, breath or skin</h3><p>None of the three datasets has heart, breathing or skin-conductance channels, and none has face video. Those layers need our own sessions.</p></div>
+    <div><h3>No pain meter</h3><p id="limText"></p></div>
+  </div>
+  <details><summary>How each number was computed</summary>
+    <p><strong>Recordings.</strong> Munich: 64 EEG channels and 2 muscle channels at 1,000 Hz, 5 minutes eyes closed and 5 minutes eyes open. We analysed <span id="mN"></span>, chosen evenly across the range of current pain (patients) and age (controls). Dry-cap set: 29 channels at 500 Hz; <span id="cN"></span> analysed. The first and last 2 seconds were dropped. EEG was reduced to 250 Hz. No manual artifact rejection; spectra use the median across 4-second windows, which resists brief artifacts.</p>
+    <p><strong>Background slope.</strong> Straight-line fit of log power against log frequency from 2 to 40 Hz, leaving out 6 to 14 Hz, on the median spectrum across all EEG channels. This is a simple fit, not the specparam method.</p>
+    <p><strong>Alpha peak.</strong> Highest point between 7 and 13 Hz of the back-of-head spectrum (eyes closed) after removing the fitted background. Counted as a peak only if it rises at least 0.15 log units above the background and is not at the edge of the range; otherwise the power-weighted centre of 8–13 Hz is used. Resolution 0.25 Hz.</p>
+    <p><strong>Alpha gain.</strong> Mean 8–13 Hz power at the back of the head, eyes closed divided by eyes open.</p>
+    <p><strong>Alpha envelope and bursts.</strong> Back-of-head signal filtered to 8–13 Hz, amplitude by Hilbert transform, averaged to 10 values a second. A burst is an upward crossing of 1.5 × the median by the envelope smoothed over one second, counted over seconds 60 to 180. The displayed and played trace is seconds 60 to 160, at 4 values a second.</p>
+    <p><strong>Beta unsteadiness.</strong> Central channels (C3, Cz, C4) filtered to 13–30 Hz, amplitude by Hilbert transform. We report 100 × standard deviation ÷ mean of its one-second averages over seconds 60 to 180. We first tried the within-second version (the idea behind the published Piqβ index, though not that index itself); it barely differed between people, so it is not used.</p>
+    <p><strong>Muscle level.</strong> "Ma" and "Ne" channels filtered to 20–200 Hz with mains notches, root-mean-square in 100 ms steps. Level is the median in microvolts; the trace is shown as a multiple of that median.</p>
+    <p><strong>Questionnaires.</strong> painDETECT answers were coded never 0, hardly noticed 1, slightly 2, moderately 3, strongly 4, very strongly 5. Correlations are Spearman rank correlations.</p>
+  </details>
+</section>
+
+<section class="chapter" id="sources" style="border-bottom:0">
+  <p class="eyebrow">Data sources</p>
+  <h2>Where the new numbers <em>come from.</em></h2>
+  <div class="srcwrap"><table class="srctbl"><thead><tr><th>Source</th><th>What it contains</th><th>Size</th><th>Used for</th></tr></thead><tbody>
+    <tr><td><strong>Munich chronic-pain EEG</strong><span>May, Gil Ávila, Ta Dinh et al., 2021 · OSF · CC BY-NC-SA</span><a href="https://osf.io/srpbg/" target="_blank" rel="noopener">osf.io/srpbg</a><a href="https://doi.org/10.1097/j.pain.0000000000002281" target="_blank" rel="noopener">doi.org/10.1097/j.pain.0000000000002281</a></td><td>Resting EEG, eyes open and closed, with jaw and neck muscle channels in two of three sub-studies. Clinical scores: current and average pain, McGill, depression, anxiety, pain duration, medication.</td><td class="num">101 patients<br>88 controls</td><td>Layers 1 to 8</td></tr>
+    <tr><td><strong>Chronic pain EEG dataset (dry cap)</strong><span>Zebhauser, Gil Ávila, Ploner, 2023 · OSF · CC BY-NC-SA</span><a href="https://doi.org/10.17605/OSF.IO/M45J2" target="_blank" rel="noopener">doi.org/10.17605/OSF.IO/M45J2</a></td><td>Resting EEG from a mobile dry-electrode cap in a clinic. Age and sex only; no pain scores shared yet.</td><td class="num">74 patients</td><td>Checking that the alpha and slope measures survive low-density, dry hardware</td></tr>
+    <tr><td><strong>Chronic neuropathic pain EEG and questionnaires</strong><span>Zolezzi, Naal-Ruiz, Alonso-Valerdi, Ibarra-Zárate, 2023 · Mendeley Data v4 · CC BY 4.0</span><a href="https://doi.org/10.17632/yj52xrfgtz.4" target="_blank" rel="noopener">doi.org/10.17632/yj52xrfgtz.4</a><a href="https://doi.org/10.1016/j.dib.2023.109060" target="_blank" rel="noopener">doi.org/10.1016/j.dib.2023.109060</a></td><td>painDETECT answers item by item, Brief Pain Inventory interference scores, resting EEG. Only the questionnaires are used here.</td><td class="num">36 patients</td><td>Layer 9</td></tr>
+  </tbody></table></div>
+  <div class="banner"><b>Licence.</b> Both Munich datasets are shared for non-commercial use, with attribution, and anything built on them must be shared the same way; the authors ask to be emailed before publication. Boards 2.0 are a non-commercial R&amp;D study. Before these layers go into anything tied to a brand or product, ask the Munich group for permission or rebuild the layers from our own sessions.</div>
+</section>
+</div>
+<footer class="shell"><span>Painwaves · Science board 2.0 · Daniel Roversi · danielroversi.com</span><span>Data: <a href="#sources">three new sources</a>, plus board 1's six</span></footer>
+
+<script>
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const INK='#e9ebe6',SOFT='#b9bcb3',MUT='#979b91',RULE='#2a2e29',GLOW='#b8c7b0',EMB='#e07a4f',BLUE='#6fa8f0',GOLD='#d8b36a';
+const DXN={CBP:'back pain',CWP:'widespread pain',JP:'joint pain',NP:'neuropathic pain',PHN:'post-shingles pain',PNP:'nerve pain (polyneuropathy)'};
+const CRS=['Constant, slight changes','Constant with attacks','Attacks, pain between','Attacks, none between'],COURSE=[[1,0],[1,.9],[.45,1.2],[.05,1.5]];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>(+x).toFixed(1),f2=x=>(+x).toFixed(2),med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):NaN};
+let D2=null,D1=null,LIS=0,CHR=0;
+const rng=vals=>{const v=vals.filter(x=>x!=null&&isFinite(x)),a=Math.min(...v),b=Math.max(...v),sp=(b-a)||1,st=[.1,.2,.5,1,2,5,10,20,50].find(s=>sp/s<=5)||100,lo=Math.floor(a/st)*st,hi=Math.ceil(b/st)*st,t=[];for(let x=lo;x<=hi+1e-9;x+=st)t.push(+x.toFixed(4));return[[lo,hi],t]};
+// ---- tiny SVG kit
+const S=(w,h)=>{const e=document.createElementNS(NS,'svg');e.setAttribute('viewBox',`0 0 ${w} ${h}`);e.setAttribute('role','img');return e};
+const E=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+const T=(p,x,y,s,o={})=>E(p,'text',{x,y,fill:o.fill||MUT,'font-size':o.size||12,'text-anchor':o.anchor||'start',...(o.rot?{transform:`rotate(-90 ${x} ${y})`}:{})},s);
+const axes=(g,X,Y,xt,yt,xl,yl,W,H,fmtX=x=>x,fmtY=y=>y)=>{E(g,'line',{x1:X(xt[0]),x2:X(xt[xt.length-1]),y1:H,y2:H,stroke:RULE});
+  xt.forEach(v=>{E(g,'line',{x1:X(v),x2:X(v),y1:H,y2:H+4,stroke:RULE});T(g,X(v),H+18,fmtX(v),{anchor:'middle'})});
+  yt.forEach(v=>{E(g,'line',{x1:X(xt[0]),x2:X(xt[xt.length-1]),y1:Y(v),y2:Y(v),stroke:RULE,'stroke-opacity':.5});T(g,X(xt[0])-8,Y(v)+4,fmtY(v),{anchor:'end'})});
+  if(xl)T(g,(X(xt[0])+X(xt[xt.length-1]))/2,H+38,xl,{anchor:'middle',fill:SOFT,size:13});if(yl)T(g,X(xt[0])-40,(Y(yt[0])+Y(yt[yt.length-1]))/2,yl,{anchor:'middle',fill:SOFT,size:13,rot:1})};
+const mount=(id,svg)=>{const el=$(id);el.innerHTML='';el.appendChild(svg)};
+// scatter with jitter-free dots, highlight for the listener
+const scatter=(id,xs,ys,xr,yr,xl,yl,xt,yt,hi,note)=>{const W=520,H=300,m={l:58,r:14,t:14,b:44},sv=S(W,H+m.b),X=v=>m.l+(v-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r),Y=v=>H-(v-yr[0])/(yr[1]-yr[0])*(H-m.t);
+  axes(sv,X,Y,xt,yt,xl,yl,W,H);xs.forEach((x,i)=>{if(x==null||ys[i]==null)return;E(sv,'circle',{cx:X(x),cy:Y(ys[i]),r:4,fill:GLOW,'fill-opacity':.55})});
+  if(hi&&hi[0]!=null&&hi[1]!=null){E(sv,'circle',{cx:X(hi[0]),cy:Y(hi[1]),r:7,fill:'none',stroke:EMB,'stroke-width':2});T(sv,X(hi[0])+11,Y(hi[1])-8,'listener',{fill:EMB})}
+  if(note)T(sv,W-m.r,m.t+8,note,{anchor:'end',fill:INK,size:13});mount(id,sv)};
+// horizontal strips: one row per group, dots + median tick; hi = value to ring
+const strip=(id,groups,xr,xt,xl,hi,fmt=f1,log=false,tf)=>{tf=tf||fmt;const W=520,rh=46,H=groups.length*rh+14,m={l:138,r:44,b:44},sv=S(W,H+m.b),tx=v=>log?Math.log10(v):v,X=v=>m.l+(tx(v)-tx(xr[0]))/(tx(xr[1])-tx(xr[0]))*(W-m.l-m.r);
+  E(sv,'line',{x1:m.l,x2:W-m.r,y1:H,y2:H,stroke:RULE});xt.forEach(v=>{E(sv,'line',{x1:X(v),x2:X(v),y1:6,y2:H,stroke:RULE,'stroke-opacity':.5});T(sv,X(v),H+18,tf(v),{anchor:'middle'})});T(sv,(m.l+W-m.r)/2,H+38,xl,{anchor:'middle',fill:SOFT,size:13});
+  groups.forEach((g,gi)=>{const y=14+gi*rh+rh/2,v=g.v.filter(x=>x!=null&&isFinite(x));T(sv,0,y-2,g.name,{fill:INK,size:13});T(sv,0,y+14,`n = ${v.length}`,{size:12});
+    v.forEach((x,i)=>E(sv,'circle',{cx:X(cl(x,xr[0],xr[1])),cy:y+((i*7919)%13-6)*1.5,r:3.6,fill:g.c,'fill-opacity':.6}));
+    if(v.length){const md=med(v);E(sv,'line',{x1:X(md),x2:X(md),y1:y-15,y2:y+15,stroke:INK,'stroke-width':2.5});T(sv,W-m.r+6,y+4,fmt(md),{fill:INK,size:13})}
+    if(hi!=null&&gi===hi.g&&hi.v!=null)E(sv,'circle',{cx:X(cl(hi.v,xr[0],xr[1])),cy:y,r:8,fill:'none',stroke:EMB,'stroke-width':2})});
+  T(sv,W-m.r+6,10,'median',{size:11});mount(id,sv)};
+const line=(id,series,xr,yr,xt,yt,xl,yl,extra)=>{const W=1100,H=250,m={l:58,r:90,t:12,b:44},sv=S(W,H+m.b),X=v=>m.l+(v-xr[0])/(xr[1]-xr[0])*(W-m.l-m.r),Y=v=>H-(cl(v,yr[0],yr[1])-yr[0])/(yr[1]-yr[0])*(H-m.t);
+  axes(sv,X,Y,xt,yt,xl,yl,W,H);if(extra)extra(sv,X,Y,W,m);
+  series.forEach(s=>{E(sv,'path',{d:s.x.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(s.y[i]).toFixed(1)).join(''),fill:'none',stroke:s.c,'stroke-width':s.w||1.6,'stroke-linejoin':'round'});
+    T(sv,W-m.r+8,Y(s.y[s.y.length-1])+4+(s.dy||0),s.name,{fill:s.c,size:13})});mount(id,sv)};
+const hbars=(id,rows,max,fmt,hi)=>{const W=520,rh=34,H=rows.length*rh+8,m={l:170,r:50},sv=S(W,H),X=v=>m.l+v/max*(W-m.l-m.r);
+  rows.forEach((r,i)=>{const y=8+i*rh;T(sv,0,y+15,r.name,{fill:SOFT,size:13});E(sv,'rect',{x:m.l,y:y+4,width:W-m.l-m.r,height:14,fill:'#1a1d19'});E(sv,'rect',{x:m.l,y:y+4,width:Math.max(2,X(r.v)-m.l),height:14,fill:r.c||GLOW});
+    T(sv,W-m.r+8,y+16,fmt(r.v),{fill:INK,size:13});if(hi&&hi[i]!=null)E(sv,'rect',{x:m.l,y:y+1,width:Math.max(2,X(hi[i])-m.l),height:20,fill:'none',stroke:EMB,'stroke-width':1.5})});mount(id,sv)};
+// ---- layer levels along the piece (same formulas as the Creative 2.0 engine)
+const LNAMES=[['root','Root pitch and pulse'],['sil','Silence depth'],['col','Noise colour'],['phr','Phrasing'],['flu','Flutter'],['grit','Body tension'],['unp','Unpleasantness'],['tex','Texture'],['chr','Pain character']];
+const tr=(a,t)=>{if(!a)return 1;const x=(t*4)%a.length,i=Math.floor(x),f=x-i;return a[i]*(1-f)+a[(i+1)%a.length]*f};
+const atk=t=>{const P=9,k=Math.floor(t/P),h=Math.sin((k+1)*127.1)*43758.5453,j=h-Math.floor(h),u=(t-(k*P+1+j*4))/2.6;return u<0||u>1?0:Math.pow(Math.sin(Math.PI*u),.6)};
+const levels=(pain,alpha,t)=>{const R=D2.munich.rec[LIS],C=D2.mend.rows[CHR],G=D2.munich.grp,m={},f=R.paf||R.cog;
+  m.root=cl((f-7)/6,.05,1);m.sil=cl(alpha*cl(R.react/G.react_hi,0,1.3),0,1);m.col=Math.pow(pain,.7);m.phr=cl(cl(tr(R.aenv,t),.3,2.6)/2.6,0,1);
+  m.flu=cl(pain*(.15+.45*cl((R.flutter-G.fl_lo)/(G.fl_hi-G.fl_lo),0,1))/.6,0,1);
+  m.grit=R.jenv?cl((Math.min(.3,.11*pain*cl(tr(R.jenv,t),0,5)*cl(R.jaw/G.jaw_med,.4,2.5))+Math.min(.3,.11*pain*cl(tr(R.nenv,t),0,5)*cl(R.neck/G.neck_med,.4,2.5)))/.45,0,1):0;
+  m.unp=R.aff!=null?cl(R.aff/12*pain*1.4,0,1):0;m.tex=R.sens!=null?cl(R.sens/33*pain*1.6,0,1):0;const g=COURSE[C.course];m.chr=cl(pain*(g[0]+g[1]*atk(t))/1.6,0,1);return m};
+const painCurve=()=>{const pts=[],B=D1?D1.trials.baseline_assumed:7,pid=D1?D1.trials.dental.arms.combo.pid:null,N=300;
+  for(let i=0;i<N;i++){const u=i/(N-1);let p;if(u<.08)p=0;else if(u<.14)p=B*(u-.08)/.06;else{const h=(u-.14)/.86*12;p=pid?B-pid[Math.min(pid.length-1,Math.round(h/.05))]:B*Math.exp(-h/3)}pts.push({u,p:p/10,t:u*100})}return pts};
+const drawLanes=()=>{const P=painCurve(),W=1100,lh=26,top=64,H=top+LNAMES.length*lh+30,m={l:170,r:16},sv=S(W,H),X=u=>m.l+u*(W-m.l-m.r);
+  T(sv,0,22,'Reported pain',{fill:INK,size:13});T(sv,0,38,'drives the piece',{size:12});
+  E(sv,'path',{d:P.map((q,i)=>(i?'L':'M')+X(q.u).toFixed(1)+' '+(top-10-q.p*48).toFixed(1)).join(''),fill:'none',stroke:EMB,'stroke-width':2});
+  [['Silence',0],['Onset',.08],['Dose',.14]].forEach(([s,u])=>{E(sv,'line',{x1:X(u),x2:X(u),y1:6,y2:H-26,stroke:RULE});T(sv,X(u)+5,14,s,{size:11})});
+  [0,3,6,9,12].forEach(h=>T(sv,X(.14+h/12*.86),H-8,h+' h',{anchor:'middle',size:11}));T(sv,X(1),14,'hours after the dose',{anchor:'end',size:11});
+  const L=P.map(q=>levels(q.p*10/7>1?1:q.p*10/7,1-q.p,q.t));
+  LNAMES.forEach(([id,name],li)=>{const y=top+li*lh;T(sv,0,y+lh-9,name,{fill:SOFT,size:13});E(sv,'line',{x1:m.l,x2:W-m.r,y1:y+lh-3,y2:y+lh-3,stroke:RULE,'stroke-opacity':.6});
+    let d=`M${X(0)} ${y+lh-3}`;L.forEach((mm,i)=>d+=`L${X(P[i].u).toFixed(1)} ${(y+lh-3-mm[id]*(lh-7)).toFixed(1)}`);d+=`L${X(1)} ${y+lh-3}Z`;E(sv,'path',{d,fill:GLOW,'fill-opacity':.55,stroke:GLOW,'stroke-width':.8})});
+  mount('#lanes',sv)};
+// ---- everything that depends on the listener or character
+const render=()=>{const M=D2.munich,R=M.rec[LIS],G=M.grp,C=D2.mend.rows[CHR],pa=M.rec.filter(r=>r.g==='pa'),hc=M.rec.filter(r=>r.g==='hc'),cg=D2.cgx.rec,gi=R.g==='pa'?0:1,who=R.g==='pa'?`Patient ${R.n} (${DXN[R.dx]||R.dx}, pain ${R.cur} of 10)`:`Control ${R.n}`;
+  drawLanes();
+  scatter('#scA',M.clin.cur,M.clin.aff,[0,10],[0,12],'Current pain, 0–10','Affective score, 0–12',[0,2,4,6,8,10],[0,3,6,9,12],[R.cur,R.aff],`ρ = ${f2(M.rho.cur_aff.r)}, n = ${M.rho.cur_aff.n}`);
+  scatter('#scS',M.clin.cur,M.clin.sens,[0,10],[0,33],'Current pain, 0–10','Sensory score, 0–33',[0,2,4,6,8,10],[0,11,22,33],[R.cur,R.sens],`ρ = ${f2(M.rho.cur_sens.r)}, n = ${M.rho.cur_sens.n}`);
+  $('#spTitle').textContent=`Spectrum · ${who}`;
+  const ys=[...R.psdC,...R.psdO],y0=Math.floor(Math.min(...ys)*2)/2,y1=Math.ceil(Math.max(...ys)*2)/2,yt=[];for(let v=Math.ceil(y0);v<=y1;v++)yt.push(v);
+  line('#spec',[{name:'Eyes closed',x:M.psdf,y:R.psdC,c:GLOW,w:2},{name:'Eyes open',x:M.psdf,y:R.psdO,c:BLUE,dy:R.psdO[R.psdO.length-1]>R.psdC[R.psdC.length-1]?-14:14}],[1,45],[y0,y1],[1,5,10,15,20,30,45],yt,'Frequency, Hz','Power, log₁₀ µV²/Hz',
+    (sv,X,Y,W,m)=>{const f=R.paf;if(f){E(sv,'line',{x1:X(f),x2:X(f),y1:Y(y1),y2:Y(y0),stroke:EMB,'stroke-dasharray':'4 4'});T(sv,X(f)+6,Y(y1)+12,`alpha peak ${f2(f)} Hz`,{fill:EMB,size:13})}});
+  strip('#stPaf',[{name:'Patients',v:pa.map(r=>r.paf),c:GLOW},{name:'Controls',v:hc.map(r=>r.paf),c:BLUE},{name:'Dry cap, patients',v:cg.map(r=>r.paf),c:GOLD}],[7,13],[7,8,9,10,11,12,13],'Alpha peak frequency, Hz',{g:gi,v:R.paf},f2,false,v=>v);
+  const rx=r=>r.react==null?null:Math.pow(10,r.react);
+  strip('#stReact',[{name:'Patients',v:pa.map(rx),c:GLOW},{name:'Controls',v:hc.map(rx),c:BLUE},{name:'Dry cap, patients',v:cg.map(rx),c:GOLD}],[.3,30],[.3,1,3,10,30],'Alpha power, eyes closed ÷ eyes open (log scale)',{g:gi,v:rx(R)},v=>'×'+(v<10?f1(v):Math.round(v)),true);
+  strip('#stExp',[{name:'Patients',v:pa.map(r=>r.exp),c:GLOW},{name:'Controls',v:hc.map(r=>r.exp),c:BLUE},{name:'Dry cap, patients',v:cg.map(r=>r.exp),c:GOLD}],[0,2.4],[0,.6,1.2,1.8,2.4],'Background slope (flatter, brighter ← → steeper, darker)',{g:gi,v:R.exp},f2,false,f1);
+  $('#envTitle').textContent=`Alpha over 100 seconds · ${who}`;const tx=R.aenv.map((_,i)=>i/4);
+  line('#aenv',[{name:'Alpha',x:tx,y:R.aenv,c:GLOW}],[0,100],[0,4],[0,20,40,60,80,100],[0,1,2,3,4],'Seconds','× median',(sv,X,Y,W,m)=>{E(sv,'line',{x1:X(0),x2:X(100),y1:Y(1.5),y2:Y(1.5),stroke:EMB,'stroke-dasharray':'4 4'});T(sv,X(100)+8,Y(1.5)-10,'burst',{fill:EMB,size:12})});
+  strip('#stBurst',[{name:'Patients',v:pa.map(r=>r.a_bursts),c:GLOW},{name:'Controls',v:hc.map(r=>r.a_bursts),c:BLUE},{name:'Dry cap, patients',v:cg.map(r=>r.a_bursts),c:GOLD}],...rng([...M.rec,...cg].map(r=>r.a_bursts)),'Alpha bursts per minute, eyes closed',{g:gi,v:R.a_bursts},f1);
+  strip('#stFl',[{name:'Patients',v:pa.map(r=>r.flutter),c:GLOW},{name:'Controls',v:hc.map(r=>r.flutter),c:BLUE},{name:'Dry cap, patients',v:cg.map(r=>r.flutter),c:GOLD}],...rng([...M.rec,...cg].map(r=>r.flutter)),'Beta unsteadiness, 100 × SD ÷ mean of one-second averages',{g:gi,v:R.flutter},v=>Math.round(v));
+  $('#emgTitle').textContent=`Muscles over 100 seconds · ${who}`;
+  if(R.jenv)line('#emg',[{name:'Jaw',x:tx,y:R.jenv,c:EMB,dy:-8},{name:'Neck',x:tx,y:R.nenv,c:BLUE,dy:8}],[0,100],[0,6],[0,20,40,60,80,100],[0,1,2,3,4,5,6],'Seconds','× median');
+  else $('#emg').innerHTML='<p class="cap" style="padding:30px 0">No muscle channels were recorded for this person (fibromyalgia sub-study). Choose another listener to see a trace.</p>';
+  const em=k=>[{name:'Patients',v:pa.map(r=>r[k]),c:GLOW},{name:'Controls',v:hc.map(r=>r[k]),c:BLUE}];
+  strip('#stJaw',em('jaw'),[.3,30],[.3,1,3,10,30],'Median jaw muscle level, µV (log scale)',{g:gi,v:R.jaw},f1,true);strip('#stNeck',em('neck'),[.3,30],[.3,1,3,10,30],'Median neck muscle level, µV (log scale)',{g:gi,v:R.neck},f1,true);
+  const IT=[['burning','Burning'],['tingling','Tingling, prickling'],['shocks','Electric-shock attacks'],['pressure','Pressure-triggered pain'],['numb','Numbness'],['touch','Light touch painful'],['thermal','Heat or cold painful']];
+  hbars('#items',IT.map(([k,n])=>({name:n,v:D2.mend.items[k].mean})),5,f1,IT.map(([k])=>C[k]));
+  hbars('#course',CRS.map((n,i)=>({name:n,v:D2.mend.course_counts[i]})),Math.max(...D2.mend.course_counts),v=>v,null);
+  $('#capChr').textContent=`n = ${D2.mend.n} people with chronic neuropathic pain. Bars: mean answer. Outline: Profile ${CHR+1} (${CRS[C.course].toLowerCase()}; pain now ${C.now} of 10).`};
+const init=()=>{const M=D2.munich,G=M.grp,pa=M.rec.filter(r=>r.g==='pa'),hc=M.rec.filter(r=>r.g==='hc'),emgN=M.rec.filter(r=>r.jenv).length;
+  $('#lis').innerHTML=`<optgroup label="People with chronic pain">`+M.rec.map((r,i)=>r.g==='pa'?`<option value="${i}">Patient ${r.n} · ${DXN[r.dx]||r.dx} · pain ${r.cur} of 10</option>`:'').join('')+`</optgroup><optgroup label="Healthy controls">`+M.rec.map((r,i)=>r.g==='hc'?`<option value="${i}">Control ${r.n}</option>`:'').join('')+'</optgroup>';
+  $('#chr').innerHTML=D2.mend.rows.map((r,i)=>`<option value="${i}">Profile ${i+1} · ${CRS[r.course].toLowerCase()} · pain now ${r.now} of 10</option>`).join('');
+  LIS=M.def_lis;CHR=D2.mend.def_chr;$('#lis').value=LIS;$('#chr').value=CHR;$('#lis').onchange=e=>{LIS=+e.target.value;render()};$('#chr').onchange=e=>{CHR=+e.target.value;render()};
+  $('#kpis').innerHTML=[[M.n_pa+M.n_hc,`people with resting EEG in the Munich set; ${M.n_pa} of them patients with pain scores`],[M.rec.length,`Munich recordings analysed here: ${pa.length} patients, ${hc.length} controls`],[D2.mend.n,'people with item-by-item pain-character answers'],[D2.cgx.rec.length,`dry-cap recordings analysed, of ${D2.cgx.n_total}`]].map(k=>`<div><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join('');
+  $('#n1').textContent=`${M.rho.cur_aff.n} patients with both scores`;$('#n2').textContent=`${pa.length} patients, ${hc.length} controls, ${D2.cgx.rec.length} dry-cap`;$('#n5').textContent=`${emgN} of ${M.rec.length} analysed recordings have muscle channels`;$('#n6').textContent=`${D2.mend.n} people`;
+  $('#mN').textContent=`${M.rec.length} of the 189 people (${pa.length} patients, ${hc.length} controls; ${M.n_sel} were selected and ${M.n_sel-M.rec.length} were skipped because their files are laid out differently)`;$('#cN').textContent=`${D2.cgx.rec.length} of ${D2.cgx.n_total} people, every sixth in file order`;
+  $('#dialText').innerHTML=`Across ${M.rho.cur_aff.n} patients, pain strength hardly predicts the affective score (rank correlation ${f2(M.rho.cur_aff.r)}) and only weakly predicts the sensory score (${f2(M.rho.cur_sens.r)}). The two McGill scores move together more (${f2(M.rho.sens_aff.r)}). <strong>So one loudness dial is not enough:</strong> two people at the same pain strength can differ a lot in how unpleasant and how textured their pain is.`;
+  $('#capDials').textContent=`Each dot is one Munich patient. ρ: Spearman rank correlation. Current pain was rated 0–10 on the day of recording. Ring: the listener chosen above (controls have no pain scores).`;
+  $('#silText').innerHTML=`In the recordings analysed here, patients' alpha peaks run from ${f2(G.paf_min)} to ${f2(G.paf_max)} Hz (median ${f2(G.paf_med)}). Closing the eyes multiplies alpha power by a median of ${f1(Math.pow(10,G.react_med))}, but anywhere from ${f1(Math.pow(10,G.react_min))} to ${f1(Math.pow(10,G.react_max))} times. ${G.n_nopeak} of ${M.rec.length} people have no clear peak; for them we fall back on the centre of the alpha band.`;
+  $('#capSil').textContent=`Each dot is one person; the white tick and the number at right are the group median. Ring: the listener. The dry-cap row is a different group of patients recorded on low-density dry hardware, shown to check that the measures still work there. These recordings are a sample of each dataset, so group differences here are descriptive only.`;
+  $('#colText').innerHTML=`Median slope is ${f2(G.exp_med_pa)} in patients and ${f2(G.exp_med_hc)} in controls in this sample. Among the ${G.rho_exp.n} patients, slope and current pain have a rank correlation of ${f2(G.rho_exp.r)}, too weak to rely on in a sample this size. A larger analysis by the Munich group (149 patients, 115 controls; Gil Ávila et al. 2025) found that this background, measured at the front of the brain, does not separate patients from healthy people. So we use it as each person's timbre and nothing more.`;
+  $('#capCol').textContent=`Slope: how fast power falls with frequency between 2 and 40 Hz (alpha range left out). Each dot is one person; white tick: group median. Ring: the listener.`;
+  $('#movText').innerHTML=`Patients here show a median of ${f1(G.burst_med)} alpha bursts a minute. The faster beta rhythm wanders too: from one second to the next its strength varies by about ${Math.round(G.fl_med)}% of its average (range ${Math.round(G.fl_lo)} to ${Math.round(G.fl_hi)}). A finer, within-second version of this measure turned out to be almost identical for everyone (${f1(G.fl1_lo)} to ${f1(G.fl1_hi)}), about what random noise gives, so we do not use it. Their rank correlations with current pain in this sample are ${f2(G.rho_burst.r)} (bursts) and ${f2(G.rho_fl.r)} (beta), n = ${G.rho_fl.n}. With this few people and seven measures tested, that is not evidence of a pain signal. We use them to give the sound a real person's timing.`;
+  $('#capMov').textContent=`Burst: the alpha envelope, smoothed over one second, crossing 1.5 × its own median. Beta unsteadiness: 100 × standard deviation ÷ mean of one-second averages of the beta envelope, over two minutes. Each dot is one person; white tick: group median.`;
+  $('#bodyText').innerHTML=`Resting levels differ widely between people: the jaw channel has a median of ${f1(G.jaw_med)} µV and the neck ${f1(G.neck_med)} µV, with some people several times higher. Among the ${G.rho_jaw.n} patients with muscle channels, jaw level and current pain have a rank correlation of ${f2(G.rho_jaw.r)}. deCervo's review warns against passing muscle activity off as brain activity. Used openly as a body layer, it is honest material.`;
+  $('#capBody').textContent=`Muscle level: root-mean-square of the 20–200 Hz signal, median over five minutes, eyes closed. Log scale. The fibromyalgia sub-study recorded no muscle channels. The reading of "Ma" as jaw and "Ne" as neck is ours and should be confirmed with the dataset authors.`;
+  const I=D2.mend.items,top=Object.entries(I).sort((a,b)=>b[1].mean-a[1].mean);
+  $('#chrText').innerHTML=`Among ${D2.mend.n} people, tingling is the strongest sensation on average (${f1(I.tingling.mean)} of 5), then electric-shock attacks (${f1(I.shocks.mean)}). ${Math.round(I.burning.strong*100)}% feel burning strongly or very strongly. Only ${D2.mend.course_counts[0]} describe a constant pain; the other ${D2.mend.n-D2.mend.course_counts[0]} describe attacks. <strong>These are descriptions of sound-like qualities already,</strong> which is why they map so directly.`;
+  const RH=[['alpha peak',G.rho_paf],['alpha gain',G.rho_react],['background slope',G.rho_exp],['alpha bursts',G.rho_burst],['beta unsteadiness',G.rho_fl],['jaw level',G.rho_jaw],['neck level',G.rho_neck]].sort((a,b)=>Math.abs(b[1].r)-Math.abs(a[1].r));
+  $('#limText').innerHTML=`Across the seven brain and muscle measures here, the strongest rank correlation with current pain is ${f2(RH[0][1].r)} (${RH[0][0]}, n = ${RH[0][1].n}) and the median size is ${f2(med(RH.map(x=>Math.abs(x[1].r))))}. One such value among seven, in a sample this small, is expected by chance. The largest published test points the same way: across 614 patients, resting EEG predicted pain with a correlation of about 0.14 in new people (Bott et al. 2025, as summarised in deCervo's review). The layers give the sound a person's signature. Reported pain gives it its level.`;
+  const ROWS=[['Root pitch and pulse','Alpha peak frequency, eyes closed','Munich EEG','Fundamental and silence-tremolo rate'],['Silence depth','Alpha power, eyes closed ÷ open','Munich EEG','Tremolo depth and silence-chord level'],['Noise colour','Slope of the non-rhythmic background','Munich EEG','Tilt of a noise bed, bright to dark'],['Phrasing','100 s of the alpha envelope','Munich EEG','Slow swell on every voice'],['Flutter','Second-to-second beta unsteadiness','Munich EEG','Depth of a fast uneven flutter'],['Body tension','Jaw and neck muscle envelopes and level','Munich EMG','Two low distorted bands, right and left'],['Unpleasantness','McGill affective score','Munich questionnaire','Detune, partial stretch, resonance'],['Texture','McGill sensory score','Munich questionnaire','Attack rate, wobble, drift'],['Pain character','painDETECT sensations and pain pattern','Neuropathic set','Hiss, ticks, zaps, low beat, muffling, timing gate']];
+  $('#mapRows').innerHTML=ROWS.map((r,i)=>`<tr><td>${i+1} · ${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="evm">Measured</span> <span class="evd">Design</span></td></tr>`).join('');
+  render()};
+Promise.all([fetch('data2.json').then(r=>r.json()),fetch('data.json').then(r=>r.json()).catch(()=>null)]).then(([d2,d1])=>{D2=d2;D1=d1;init()}).catch(e=>{document.querySelector('.dek').textContent='Data failed to load: '+e.message});
+</script>
+</body>
+</html>
